@@ -1,51 +1,101 @@
-html {
-    font-family: 'Source Sans Pro', sans-serif;
-    font-size: larger;
-    font-weight: 300;
+/* LaTeX-article look, matching cgm-tools.github.io.  Computer Modern (CMU Serif) throughout. */
+
+@font-face { font-family: "CMU Serif"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-roman.woff2") format("woff2"); }
+@font-face { font-family: "CMU Serif"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "CMU Serif"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2") format("woff2"); }
+@font-face { font-family: "CMU Serif"; font-style: italic; font-weight: 700; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-italic.woff2") format("woff2"); }
+
+:root {
+    --ink: #000;
+    --ink-2: #333;
+    --ink-3: #666;
+    --rule: #000;
+    --paper: #fff;
+    --link: #1f3f8f;          /* hyperref-style dark blue */
+    --serif: "CMU Serif", "Latin Modern Roman", "Computer Modern Serif", "Times New Roman", serif;
+    color-scheme: light dark;
 }
 
-a {
-    text-decoration: none;
-    color: #1565c0;
+/* Dark mode: same page, inverted ink */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ink: #e8e8e8;
+        --ink-2: #c4c4c4;
+        --ink-3: #9a9a9a;
+        --rule: #e8e8e8;
+        --paper: #000;
+        --link: #9db8ef;      /* lightened hyperref blue */
+    }
 }
 
-a:hover {
-    color: #217ee7;
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.45;
+    font-kerning: normal;
+    font-variant-numeric: lining-nums;
 }
- body {
-     display: flex;
-     justify-content: center;
-     align-items: center;
-     min-height: 100vh;
-     margin: 0;
- }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible { outline: 1.5px solid var(--link); outline-offset: 1px; }
 
 #content {
-    width: 45%;
-    /* transform: translate(-50%, -50%); */
-    max-width: 700px;
-    padding: 32px;
-    line-height: 1.6em;
+    width: 100%;
+    max-width: 38rem;
+    padding: 2rem 16px 0;
     text-align: center;
 }
+
+/* links out of the home page: small caps, like the headings they lead to */
+#content .more { margin-top: 1.4rem; font-variant: small-caps; letter-spacing: .06em; font-size: 1.12em; }
+#content .more .sep, .viz-links .sep { margin: 0 .6em; color: var(--ink-3); }
+
+h1 {
+    font-size: 1.6em;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 1.2rem 0 .9rem;
+}
+
+p { margin: 0 0 .8rem; }
 
 .avatar {
     border-radius: 50%;
     width: 150px;
+    border: .6px solid var(--rule);
 }
 
 /* Icons wrap in centred rows: at most six per row on wide screens (6 + 5 for the
-   current eleven), fewer on narrow screens, every row centred */
+   current eleven), fewer on narrow screens, every row centred.  A hairline rule
+   sits above them. */
 .icons {
     list-style-type: none;
     font-size: xx-large;
-    padding: 0;
-    margin: 1em auto;
+    padding: .5em 0 0;
+    margin: .6em auto 2rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.75em 1em; /* row, column */
+    width: calc(100% - 32px);   /* 16px gutters on phones */
     max-width: calc(6 * 1.2em + 5 * 1em);
+    border-top: .6px solid var(--rule);
 }
 
 .icons li {
@@ -54,37 +104,692 @@ a:hover {
     width: 1.2em;
 }
 
-.icons a {
-    color: black;
-}
+.icons a { color: var(--ink); }
+.icons a:hover { color: var(--link); text-decoration: none; }
 
-.icons a:hover {
-    color: #1565c0;
+/* hover labels on the icons (the CV icon says what it is, so it has none) */
+.icons a { position: relative; }
+.icons a[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + .3rem);
+    transform: translate(-50%, 3px);
+    z-index: 10;
+    padding: .12rem .45rem;
+    font: 400 .82rem/1.25 var(--serif);
+    letter-spacing: .01em;
+    white-space: nowrap;
+    color: var(--ink);
+    background: var(--paper);
+    border: .6px solid var(--rule);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease;
 }
+.icons a[data-tip]:hover::after, .icons a[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .icons a[data-tip]::after { display: none; } }
 
-/* SciX mark (not in Academicons): tinted with the link color via a mask */
+/* SciX mark (not in Academicons): tinted with the link color via a mask.
+   Inlined from scix.svg: browsers refuse mask images loaded from file:// pages. */
 .icon-scix {
     display: inline-block;
     width: 1em;
     height: 1em;
     vertical-align: -0.125em;
     background-color: currentColor;
-    -webkit-mask: url(scix.svg) center / contain no-repeat;
-    mask: url(scix.svg) center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 129.386 129.372%22%3E%3Cpath d=%22M46.434,13.134c-1.758-1.77-4.196-2.865-6.894-2.865c-2.696,0-5.135,1.096-6.893,2.865 c-1.763,1.774-2.854,4.238-2.854,6.968s1.092,5.194,2.854,6.969c1.758,1.769,4.197,2.865,6.893,2.865 c2.698,0,5.136-1.096,6.894-2.865c1.763-1.774,2.854-4.238,2.854-6.969S48.196,14.908,46.434,13.134%22/%3E%3Cpath d=%22M20.705,43.193c0.694-3.215,3.864-5.259,7.079-4.565c3.215,0.694,5.259,3.864,4.565,7.08 c-1.258,5.729-1.323,11.409-0.361,16.781c1.006,5.622,3.123,10.955,6.16,15.704c3.026,4.729,6.973,8.876,11.651,12.141 c4.471,3.121,9.644,5.439,15.351,6.694c5.729,1.258,11.41,1.323,16.782,0.361c5.621-1.006,10.955-3.124,15.703-6.16 c4.73-3.025,8.876-6.973,12.142-11.65c3.121-4.472,5.439-9.645,6.694-15.352c1.258-5.729,1.323-11.41,0.361-16.781 c-1.006-5.622-3.123-10.956-6.16-15.704c-3.025-4.73-6.974-8.876-11.651-12.141c-4.471-3.122-9.644-5.44-15.352-6.695 c-3.177-0.698-6.289-1.032-9.295-1.03c-3.142,0.002-6.243,0.354-9.252,1.023c-3.203,0.707-6.372-1.315-7.08-4.518 c-0.707-3.203,1.316-6.372,4.518-7.079C66.392,0.45,70.35,0.002,74.374,0c3.956-0.003,7.914,0.406,11.81,1.262 c7.241,1.592,13.861,4.573,19.637,8.605c5.964,4.163,11.001,9.453,14.864,15.494c3.863,6.04,6.557,12.828,7.838,19.989 c1.242,6.934,1.176,14.179-0.408,21.392c-1.592,7.241-4.572,13.862-8.604,19.638c-4.164,5.964-9.453,11-15.493,14.863 s-12.828,6.557-19.989,7.838c-6.933,1.242-14.179,1.177-21.393-0.408c-7.241-1.592-13.861-4.572-19.636-8.604 c-5.964-4.164-11-9.453-14.864-15.494c-3.862-6.039-6.555-12.828-7.837-19.989C19.055,57.652,19.12,50.406,20.705,43.193%22/%3E%3Cpath d=%22M13.26,127.092c-3.03,3.035-7.946,3.039-10.981,0.01c-3.035-3.03-3.039-7.946-0.01-10.981l17.812-17.792 c3.03-3.035,7.946-3.039,10.981-0.01c3.035,3.03,3.039,7.946,0.009,10.981L13.26,127.092z%22/%3E%3Cpath d=%22M14.062,120.804c-1.514,1.518-3.973,1.521-5.491,0.006s-1.521-3.974-0.006-5.491L38.48,85.417 c1.514-1.518,3.973-1.521,5.491-0.006c1.518,1.514,1.521,3.973,0.006,5.49L14.062,120.804z%22/%3E%3Cpath fill-opacity=%220.62%22 d=%22M94.841,49.561c-3.68,10.216-11.229,19.042-21.804,24.088 l-0.064,0.03l-0.064,0.03l-0.064,0.031L72.78,73.77l-0.064,0.03l-0.064,0.03l-0.064,0.029l-0.064,0.03l-0.064,0.029l-0.064,0.03 l-0.064,0.029l-0.064,0.029l0,0L72.2,74.037h-0.001l-0.063,0.029l-0.064,0.029H72.07l-0.063,0.028h-0.001l-0.064,0.029 l-0.064,0.028l-0.064,0.028l-0.064,0.028l-0.065,0.028l-0.064,0.028l-0.064,0.028h-0.001l-0.064,0.027l-0.064,0.028l0,0 l-0.064,0.027l-0.065,0.027l-0.064,0.027h-0.001l-0.064,0.027l0,0L71.1,74.515l-0.065,0.027l-0.064,0.026l-0.065,0.027 l-0.065,0.026l-0.064,0.026l-0.065,0.026l0,0l-0.064,0.026h-0.001l-0.063,0.026h-0.001l-0.065,0.026l-0.064,0.026h-0.001 l-0.064,0.026l0,0l-0.065,0.025l-0.064,0.025h-0.001l-0.064,0.025l-0.065,0.025l0,0l-0.065,0.026h-0.001l-0.063,0.025h-0.001 l-0.064,0.024h-0.001l-0.065,0.025l0,0l-0.064,0.024h-0.001l-0.064,0.025H69.73l-0.064,0.024l-0.065,0.024l0,0l-0.065,0.024l0,0 l-0.065,0.024l-0.065,0.024h-0.001l-0.064,0.024h-0.001l-0.064,0.023h-0.001l-0.064,0.024h-0.001l-0.064,0.023h-0.001 l-0.065,0.023l0,0l-0.065,0.024l0,0l-0.065,0.022h-0.001l-0.064,0.024c3.22,3.812,7.103,7.062,11.489,9.565 c0.176-0.034,0.351-0.071,0.526-0.109l0.213-0.048c0.185-0.041,0.369-0.085,0.552-0.13l0.18-0.044 c0.186-0.047,0.371-0.097,0.557-0.146l0.134-0.036c0.194-0.054,0.388-0.11,0.582-0.168l0.196-0.06 c0.188-0.058,0.376-0.117,0.563-0.178l0.12-0.04c0.223-0.073,0.444-0.15,0.666-0.229l0.017-0.006h0.002l0.016-0.007 c0.219-0.078,0.437-0.159,0.654-0.243l0.058-0.021l0.054-0.021c0.214-0.083,0.427-0.169,0.639-0.256l0.03-0.013h0.001l0.021-0.01 c0.23-0.097,0.461-0.195,0.689-0.298l0.009-0.003l0.055-0.025c0.221-0.099,0.441-0.2,0.661-0.306 c0.211-0.101,0.421-0.204,0.629-0.31l0.126-0.064c0.199-0.102,0.397-0.206,0.594-0.312l0.113-0.061 c0.197-0.107,0.393-0.216,0.586-0.326l0.035-0.02l0.046-0.027c0.186-0.107,0.369-0.217,0.552-0.327l0.109-0.065 c0.189-0.115,0.376-0.233,0.563-0.352l0.102-0.066c0.191-0.122,0.381-0.248,0.568-0.375l0.077-0.054 c0.168-0.114,0.334-0.229,0.499-0.347l0.107-0.077c0.178-0.128,0.353-0.257,0.525-0.387l0.1-0.075 c0.173-0.131,0.345-0.265,0.515-0.398l0.118-0.096c0.145-0.115,0.287-0.23,0.428-0.348l0.158-0.133 c0.14-0.117,0.278-0.236,0.415-0.356l0.135-0.118c0.153-0.136,0.305-0.271,0.454-0.409l0.134-0.125 c0.142-0.132,0.281-0.265,0.421-0.399l0.028-0.027l0.015-0.014l0.067-0.066l0.378-0.378l0.129-0.131 c0.136-0.138,0.27-0.279,0.401-0.421l0.146-0.156c0.129-0.14,0.257-0.279,0.383-0.421l0.156-0.179l0.248-0.287l0.186-0.217 c0.112-0.133,0.222-0.268,0.331-0.402l0.158-0.197l0.323-0.413l0.154-0.204l0.224-0.3l0.26-0.359l0.172-0.242l0.195-0.282 l0.012-0.018l0.242-0.361l0.007-0.01l0.171-0.262l0.172-0.27l0.238-0.385l0.159-0.264l0.164-0.277l0.241-0.421l0.155-0.282 l0.136-0.252l0.237-0.45l0.103-0.201l0.155-0.311l0.188-0.39l0.013-0.026l0.143-0.307l0.113-0.25l0.229-0.523l0.071-0.169 c0.079-0.189,0.157-0.382,0.233-0.573l0.068-0.172c0.144-0.367,0.279-0.738,0.407-1.111l0.062-0.18 c0.072-0.213,0.142-0.426,0.209-0.641l0.032-0.104l0.116-0.383l0.12-0.415l0.112-0.413l0.003-0.014 c0.063-0.237,0.123-0.475,0.18-0.712l0.05-0.211l0.075-0.328l0.09-0.424C101.928,56.82,98.75,52.895,94.841,49.561z%22/%3E%3Cpath fill-opacity=%220.5%22 d=%22M59.508,39.983c10.688-1.92,22.105,0.204,31.762,6.839 l0.059,0.041l0.059,0.041l0.059,0.041l0.059,0.041l0.058,0.041l0.059,0.041l0,0l0.059,0.041l0.058,0.041l0.058,0.041l0.058,0.041 l0.058,0.042h0.001l0.057,0.041l0.058,0.042h0.001l0.057,0.041v0l0.058,0.042l0.058,0.042l0.057,0.042l0.057,0.042l0.001,0 l0.057,0.042v0l0.057,0.041v0.001l0.057,0.041v0l0.057,0.042l0.057,0.042h0.001l0.056,0.042l0.057,0.042v0.001l0.057,0.042v0 l0.056,0.042v0.001l0.057,0.042v0l0.056,0.042h0.001l0.056,0.042v0.001l0.056,0.042l0,0l0.056,0.042l0.001,0l0.055,0.042v0.001 l0.056,0.042l0.001,0l0.055,0.042l0.001,0l0.055,0.043l0,0l0.055,0.043l0.001,0l0.055,0.042l0.001,0l0.055,0.043v0.001 l0.055,0.042l0.001,0l0.054,0.043l0.001,0l0.055,0.043v0.001l0.055,0.042v0l0.055,0.043v0l0.055,0.043v0l0.055,0.043v0 l0.054,0.042l0.002,0.001l0.053,0.043l0.001,0l0.054,0.043l0.001,0l0.107,0.088l0.001,0.001l0.053,0.043l0.001,0l0.053,0.044 l0.001,0l0.054,0.044l0.001,0.001l0.053,0.043l0.001,0.001l0.053,0.044l0.001,0l0.053,0.044l0.001,0l0.052,0.044l0.001,0.001 l0.053,0.043l0.001,0.001l0.053,0.044l0.001,0l0.052,0.044l0.002,0l0.052,0.045l0.001,0l0.052,0.044l0.002,0l0.051,0.044 c1.691-4.695,2.566-9.683,2.541-14.733l-0.019-0.021l-0.294-0.328l-0.148-0.164l-0.281-0.302l-0.169-0.179l-0.284-0.293 l-0.159-0.16l-0.298-0.295l-0.166-0.16l-0.319-0.302l-0.124-0.114l-0.333-0.303l-0.172-0.151l-0.32-0.279 c-0.156-0.134-0.313-0.265-0.472-0.396l-0.309-0.249l-0.19-0.153l-0.259-0.2l-0.263-0.201l-0.246-0.182l-0.275-0.202l-0.286-0.203 l-0.215-0.15l-0.325-0.221l-0.217-0.145l-0.301-0.196l-0.269-0.17l-0.278-0.173l-0.252-0.151l-0.304-0.181l-0.283-0.162 c-0.291-0.166-0.581-0.328-0.878-0.483c-0.18-0.095-0.36-0.187-0.542-0.278l-0.58-0.283l-0.582-0.27 c-1.084-0.481-2.144-0.885-3.271-1.255c-0.415-0.132-0.833-0.256-1.254-0.371c-0.214-0.057-0.429-0.114-0.645-0.168l-0.634-0.151 l-0.641-0.138l-0.665-0.129c-0.239-0.043-0.478-0.084-0.718-0.122c-0.904-0.146-1.827-0.246-2.74-0.307 c-0.215-0.017-0.435-0.026-0.65-0.036c-0.467-0.022-0.924-0.03-1.391-0.03c-1.567-0.032-3.276,0.139-4.818,0.389 c-0.242,0.037-0.487,0.081-0.729,0.126c-1.365,0.255-2.735,0.61-4.051,1.05c-2.513,4.228-4.29,8.948-5.254,13.991L59.508,39.983z%22/%3E%3Cpath fill-opacity=%220.75%22 d=%22M68.879,75.372c-4.845,1.719-9.835,2.509-14.758,2.447 c-0.184-0.164-0.366-0.329-0.545-0.496l-0.005-0.005c-0.361-0.338-0.716-0.685-1.063-1.041l-0.005-0.004 c-0.346-0.357-0.686-0.723-1.016-1.099l-0.004-0.004c-0.164-0.187-0.327-0.377-0.487-0.568l-0.003-0.004 c-0.161-0.191-0.319-0.386-0.476-0.583l-0.002-0.003c-0.156-0.196-0.311-0.396-0.463-0.598l-0.002-0.002 c-0.152-0.201-0.303-0.405-0.45-0.611l-0.002-0.003c-0.147-0.206-0.293-0.415-0.436-0.625l-0.001-0.002 c-0.143-0.212-0.284-0.425-0.422-0.64l-0.002-0.002c-0.139-0.216-0.274-0.433-0.408-0.652l-0.001-0.002 c-0.131-0.214-0.258-0.431-0.384-0.649l-0.01-0.017l0-0.002l-0.008-0.013c-0.124-0.216-0.245-0.435-0.365-0.654l-0.006-0.013 l0-0.001l-0.006-0.012c-0.117-0.216-0.231-0.435-0.344-0.655l-0.014-0.026v-0.001l-0.012-0.024 c-0.114-0.225-0.227-0.452-0.336-0.682c-0.108-0.226-0.212-0.453-0.314-0.681l-0.011-0.024l-0.005-0.011l-0.022-0.054 c-0.096-0.214-0.188-0.428-0.278-0.643l-0.01-0.024l-0.011-0.027c-0.091-0.22-0.18-0.439-0.266-0.66l-0.014-0.036l-0.012-0.03 c-0.088-0.228-0.173-0.455-0.254-0.684l-0.016-0.044c-0.076-0.212-0.149-0.426-0.22-0.64l-0.02-0.06l-0.014-0.044 c-0.072-0.217-0.14-0.435-0.207-0.653l-0.034-0.113c-0.063-0.209-0.123-0.418-0.181-0.628l-0.022-0.083 c-0.06-0.217-0.116-0.436-0.17-0.653l-0.022-0.092c-0.05-0.2-0.097-0.401-0.142-0.603l-0.041-0.187l-0.115-0.552l-0.034-0.171 c-0.037-0.188-0.07-0.375-0.103-0.563l-0.034-0.205c-0.027-0.165-0.054-0.331-0.079-0.496l-0.041-0.283l-0.061-0.459l-0.032-0.266 l-0.053-0.501l-0.023-0.242l-0.039-0.468l-0.021-0.305l-0.001-0.021l-0.021-0.366l-0.001-0.034L43.882,56.2l0-0.008l-0.012-0.366 l-0.001-0.048l-0.006-0.279l-0.004-0.46l0.001-0.307l0.005-0.364v-0.02l0.01-0.344l0.013-0.363l0.002-0.043l0.016-0.319 l0.023-0.362l0.004-0.05c0.014-0.199,0.03-0.397,0.048-0.596l0.009-0.097c0.018-0.192,0.037-0.385,0.059-0.578l0.02-0.17 c0.08-0.677,0.182-1.351,0.307-2.019l0.024-0.125c0.086-0.451,0.182-0.901,0.288-1.348l0.009-0.037 c0.052-0.22,0.107-0.438,0.165-0.656l0.013-0.046c0.056-0.214,0.115-0.427,0.176-0.639l0.02-0.069 c0.06-0.206,0.121-0.409,0.185-0.613l0.029-0.092c0.065-0.206,0.132-0.411,0.202-0.615l0.007-0.022 c4.357-2.543,9.111-4.277,14.018-5.159l-0.013,0.067v0.001l-0.012,0.067l0,0.001l-0.012,0.067v0.001l-0.012,0.068v0l-0.012,0.068 v0.001l-0.012,0.067v0.001l-0.012,0.068v0l-0.012,0.067v0.001l-0.012,0.068v0l-0.011,0.068v0.001l-0.012,0.068v0l-0.012,0.068 v0.001l-0.011,0.068v0.001l-0.011,0.068v0.001l-0.011,0.068v0l-0.011,0.069v0l-0.011,0.068v0.001l-0.012,0.068v0l-0.01,0.069v0 l-0.011,0.068v0.001l-0.01,0.068v0l-0.011,0.069V41.5l-0.01,0.069v0l-0.01,0.068v0.001l-0.01,0.068v0.001l-0.01,0.069v0 l-0.01,0.069v0l-0.009,0.069v0.001l-0.01,0.068v0l-0.01,0.069v0l-0.01,0.069v0l-0.009,0.069v0.001l-0.009,0.069v0l-0.009,0.07v0 l-0.009,0.069v0.001l-0.008,0.069v0l-0.009,0.069l0,0l-0.008,0.069v0l-0.008,0.069v0.001l-0.009,0.069v0l-0.008,0.069v0 l-0.008,0.069v0l-0.008,0.07l-0.008,0.07v0l-0.008,0.069v0.001l-0.008,0.07l-0.007,0.07v0.001l-0.008,0.07l-0.007,0.07v0 l-0.006,0.07v0l-0.008,0.07l-0.007,0.07v0l-0.006,0.07l0,0l-0.006,0.07l-0.007,0.071l-0.007,0.07l-0.006,0.071l-0.006,0.071 l-0.006,0.07l-0.006,0.071l-0.006,0.07l-0.006,0.071v0l-0.006,0.071l-0.005,0.071C58.003,56.126,61.873,67.077,68.879,75.372z%22/%3E%3Cpath fill-opacity=%220.9%22 d=%22M64.765,25.985c-1.182,0.394-2.354,0.866-3.509,1.417 C53.518,31.095,48.047,37.62,45.49,45.143c4.357-2.543,9.11-4.277,14.021-5.179C60.449,34.909,62.256,30.206,64.765,25.985z%22/%3E%3Cpath fill-opacity=%220.38%22 d=%22M59.508,39.983c-0.27,1.46-0.468,2.949-0.587,4.462 c-0.918,11.681,2.952,22.631,9.958,30.926c1.4-0.497,2.788-1.069,4.158-1.723c10.574-5.046,18.124-13.872,21.804-24.088 c-1.13-0.963-2.319-1.879-3.571-2.739C81.613,40.187,70.195,38.063,59.508,39.983%22/%3E%3Cpath fill-opacity=%220.85%22 d=%22M104.333,61.109c1.296-6.293,0.626-13.045-2.354-19.291 c-1.242-2.605-2.808-4.954-4.61-7.006c0.038,5.065-0.837,10.054-2.536,14.742l0.009,0.007 C98.75,52.895,101.928,56.82,104.333,61.109z%22/%3E%3Cpath fill-opacity=%220.9%22 d=%22M68.978,75.337c-4.944,1.753-9.934,2.543-14.827,2.507 c7.091,6.259,16.782,8.964,26.197,7.099c-4.365-2.509-8.248-5.759-11.468-9.57l0.064-0.024h0.001l0.065-0.022l0,0l0.065-0.024 L68.978,75.337z%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 129.386 129.372%22%3E%3Cpath d=%22M46.434,13.134c-1.758-1.77-4.196-2.865-6.894-2.865c-2.696,0-5.135,1.096-6.893,2.865 c-1.763,1.774-2.854,4.238-2.854,6.968s1.092,5.194,2.854,6.969c1.758,1.769,4.197,2.865,6.893,2.865 c2.698,0,5.136-1.096,6.894-2.865c1.763-1.774,2.854-4.238,2.854-6.969S48.196,14.908,46.434,13.134%22/%3E%3Cpath d=%22M20.705,43.193c0.694-3.215,3.864-5.259,7.079-4.565c3.215,0.694,5.259,3.864,4.565,7.08 c-1.258,5.729-1.323,11.409-0.361,16.781c1.006,5.622,3.123,10.955,6.16,15.704c3.026,4.729,6.973,8.876,11.651,12.141 c4.471,3.121,9.644,5.439,15.351,6.694c5.729,1.258,11.41,1.323,16.782,0.361c5.621-1.006,10.955-3.124,15.703-6.16 c4.73-3.025,8.876-6.973,12.142-11.65c3.121-4.472,5.439-9.645,6.694-15.352c1.258-5.729,1.323-11.41,0.361-16.781 c-1.006-5.622-3.123-10.956-6.16-15.704c-3.025-4.73-6.974-8.876-11.651-12.141c-4.471-3.122-9.644-5.44-15.352-6.695 c-3.177-0.698-6.289-1.032-9.295-1.03c-3.142,0.002-6.243,0.354-9.252,1.023c-3.203,0.707-6.372-1.315-7.08-4.518 c-0.707-3.203,1.316-6.372,4.518-7.079C66.392,0.45,70.35,0.002,74.374,0c3.956-0.003,7.914,0.406,11.81,1.262 c7.241,1.592,13.861,4.573,19.637,8.605c5.964,4.163,11.001,9.453,14.864,15.494c3.863,6.04,6.557,12.828,7.838,19.989 c1.242,6.934,1.176,14.179-0.408,21.392c-1.592,7.241-4.572,13.862-8.604,19.638c-4.164,5.964-9.453,11-15.493,14.863 s-12.828,6.557-19.989,7.838c-6.933,1.242-14.179,1.177-21.393-0.408c-7.241-1.592-13.861-4.572-19.636-8.604 c-5.964-4.164-11-9.453-14.864-15.494c-3.862-6.039-6.555-12.828-7.837-19.989C19.055,57.652,19.12,50.406,20.705,43.193%22/%3E%3Cpath d=%22M13.26,127.092c-3.03,3.035-7.946,3.039-10.981,0.01c-3.035-3.03-3.039-7.946-0.01-10.981l17.812-17.792 c3.03-3.035,7.946-3.039,10.981-0.01c3.035,3.03,3.039,7.946,0.009,10.981L13.26,127.092z%22/%3E%3Cpath d=%22M14.062,120.804c-1.514,1.518-3.973,1.521-5.491,0.006s-1.521-3.974-0.006-5.491L38.48,85.417 c1.514-1.518,3.973-1.521,5.491-0.006c1.518,1.514,1.521,3.973,0.006,5.49L14.062,120.804z%22/%3E%3Cpath fill-opacity=%220.62%22 d=%22M94.841,49.561c-3.68,10.216-11.229,19.042-21.804,24.088 l-0.064,0.03l-0.064,0.03l-0.064,0.031L72.78,73.77l-0.064,0.03l-0.064,0.03l-0.064,0.029l-0.064,0.03l-0.064,0.029l-0.064,0.03 l-0.064,0.029l-0.064,0.029l0,0L72.2,74.037h-0.001l-0.063,0.029l-0.064,0.029H72.07l-0.063,0.028h-0.001l-0.064,0.029 l-0.064,0.028l-0.064,0.028l-0.064,0.028l-0.065,0.028l-0.064,0.028l-0.064,0.028h-0.001l-0.064,0.027l-0.064,0.028l0,0 l-0.064,0.027l-0.065,0.027l-0.064,0.027h-0.001l-0.064,0.027l0,0L71.1,74.515l-0.065,0.027l-0.064,0.026l-0.065,0.027 l-0.065,0.026l-0.064,0.026l-0.065,0.026l0,0l-0.064,0.026h-0.001l-0.063,0.026h-0.001l-0.065,0.026l-0.064,0.026h-0.001 l-0.064,0.026l0,0l-0.065,0.025l-0.064,0.025h-0.001l-0.064,0.025l-0.065,0.025l0,0l-0.065,0.026h-0.001l-0.063,0.025h-0.001 l-0.064,0.024h-0.001l-0.065,0.025l0,0l-0.064,0.024h-0.001l-0.064,0.025H69.73l-0.064,0.024l-0.065,0.024l0,0l-0.065,0.024l0,0 l-0.065,0.024l-0.065,0.024h-0.001l-0.064,0.024h-0.001l-0.064,0.023h-0.001l-0.064,0.024h-0.001l-0.064,0.023h-0.001 l-0.065,0.023l0,0l-0.065,0.024l0,0l-0.065,0.022h-0.001l-0.064,0.024c3.22,3.812,7.103,7.062,11.489,9.565 c0.176-0.034,0.351-0.071,0.526-0.109l0.213-0.048c0.185-0.041,0.369-0.085,0.552-0.13l0.18-0.044 c0.186-0.047,0.371-0.097,0.557-0.146l0.134-0.036c0.194-0.054,0.388-0.11,0.582-0.168l0.196-0.06 c0.188-0.058,0.376-0.117,0.563-0.178l0.12-0.04c0.223-0.073,0.444-0.15,0.666-0.229l0.017-0.006h0.002l0.016-0.007 c0.219-0.078,0.437-0.159,0.654-0.243l0.058-0.021l0.054-0.021c0.214-0.083,0.427-0.169,0.639-0.256l0.03-0.013h0.001l0.021-0.01 c0.23-0.097,0.461-0.195,0.689-0.298l0.009-0.003l0.055-0.025c0.221-0.099,0.441-0.2,0.661-0.306 c0.211-0.101,0.421-0.204,0.629-0.31l0.126-0.064c0.199-0.102,0.397-0.206,0.594-0.312l0.113-0.061 c0.197-0.107,0.393-0.216,0.586-0.326l0.035-0.02l0.046-0.027c0.186-0.107,0.369-0.217,0.552-0.327l0.109-0.065 c0.189-0.115,0.376-0.233,0.563-0.352l0.102-0.066c0.191-0.122,0.381-0.248,0.568-0.375l0.077-0.054 c0.168-0.114,0.334-0.229,0.499-0.347l0.107-0.077c0.178-0.128,0.353-0.257,0.525-0.387l0.1-0.075 c0.173-0.131,0.345-0.265,0.515-0.398l0.118-0.096c0.145-0.115,0.287-0.23,0.428-0.348l0.158-0.133 c0.14-0.117,0.278-0.236,0.415-0.356l0.135-0.118c0.153-0.136,0.305-0.271,0.454-0.409l0.134-0.125 c0.142-0.132,0.281-0.265,0.421-0.399l0.028-0.027l0.015-0.014l0.067-0.066l0.378-0.378l0.129-0.131 c0.136-0.138,0.27-0.279,0.401-0.421l0.146-0.156c0.129-0.14,0.257-0.279,0.383-0.421l0.156-0.179l0.248-0.287l0.186-0.217 c0.112-0.133,0.222-0.268,0.331-0.402l0.158-0.197l0.323-0.413l0.154-0.204l0.224-0.3l0.26-0.359l0.172-0.242l0.195-0.282 l0.012-0.018l0.242-0.361l0.007-0.01l0.171-0.262l0.172-0.27l0.238-0.385l0.159-0.264l0.164-0.277l0.241-0.421l0.155-0.282 l0.136-0.252l0.237-0.45l0.103-0.201l0.155-0.311l0.188-0.39l0.013-0.026l0.143-0.307l0.113-0.25l0.229-0.523l0.071-0.169 c0.079-0.189,0.157-0.382,0.233-0.573l0.068-0.172c0.144-0.367,0.279-0.738,0.407-1.111l0.062-0.18 c0.072-0.213,0.142-0.426,0.209-0.641l0.032-0.104l0.116-0.383l0.12-0.415l0.112-0.413l0.003-0.014 c0.063-0.237,0.123-0.475,0.18-0.712l0.05-0.211l0.075-0.328l0.09-0.424C101.928,56.82,98.75,52.895,94.841,49.561z%22/%3E%3Cpath fill-opacity=%220.5%22 d=%22M59.508,39.983c10.688-1.92,22.105,0.204,31.762,6.839 l0.059,0.041l0.059,0.041l0.059,0.041l0.059,0.041l0.058,0.041l0.059,0.041l0,0l0.059,0.041l0.058,0.041l0.058,0.041l0.058,0.041 l0.058,0.042h0.001l0.057,0.041l0.058,0.042h0.001l0.057,0.041v0l0.058,0.042l0.058,0.042l0.057,0.042l0.057,0.042l0.001,0 l0.057,0.042v0l0.057,0.041v0.001l0.057,0.041v0l0.057,0.042l0.057,0.042h0.001l0.056,0.042l0.057,0.042v0.001l0.057,0.042v0 l0.056,0.042v0.001l0.057,0.042v0l0.056,0.042h0.001l0.056,0.042v0.001l0.056,0.042l0,0l0.056,0.042l0.001,0l0.055,0.042v0.001 l0.056,0.042l0.001,0l0.055,0.042l0.001,0l0.055,0.043l0,0l0.055,0.043l0.001,0l0.055,0.042l0.001,0l0.055,0.043v0.001 l0.055,0.042l0.001,0l0.054,0.043l0.001,0l0.055,0.043v0.001l0.055,0.042v0l0.055,0.043v0l0.055,0.043v0l0.055,0.043v0 l0.054,0.042l0.002,0.001l0.053,0.043l0.001,0l0.054,0.043l0.001,0l0.107,0.088l0.001,0.001l0.053,0.043l0.001,0l0.053,0.044 l0.001,0l0.054,0.044l0.001,0.001l0.053,0.043l0.001,0.001l0.053,0.044l0.001,0l0.053,0.044l0.001,0l0.052,0.044l0.001,0.001 l0.053,0.043l0.001,0.001l0.053,0.044l0.001,0l0.052,0.044l0.002,0l0.052,0.045l0.001,0l0.052,0.044l0.002,0l0.051,0.044 c1.691-4.695,2.566-9.683,2.541-14.733l-0.019-0.021l-0.294-0.328l-0.148-0.164l-0.281-0.302l-0.169-0.179l-0.284-0.293 l-0.159-0.16l-0.298-0.295l-0.166-0.16l-0.319-0.302l-0.124-0.114l-0.333-0.303l-0.172-0.151l-0.32-0.279 c-0.156-0.134-0.313-0.265-0.472-0.396l-0.309-0.249l-0.19-0.153l-0.259-0.2l-0.263-0.201l-0.246-0.182l-0.275-0.202l-0.286-0.203 l-0.215-0.15l-0.325-0.221l-0.217-0.145l-0.301-0.196l-0.269-0.17l-0.278-0.173l-0.252-0.151l-0.304-0.181l-0.283-0.162 c-0.291-0.166-0.581-0.328-0.878-0.483c-0.18-0.095-0.36-0.187-0.542-0.278l-0.58-0.283l-0.582-0.27 c-1.084-0.481-2.144-0.885-3.271-1.255c-0.415-0.132-0.833-0.256-1.254-0.371c-0.214-0.057-0.429-0.114-0.645-0.168l-0.634-0.151 l-0.641-0.138l-0.665-0.129c-0.239-0.043-0.478-0.084-0.718-0.122c-0.904-0.146-1.827-0.246-2.74-0.307 c-0.215-0.017-0.435-0.026-0.65-0.036c-0.467-0.022-0.924-0.03-1.391-0.03c-1.567-0.032-3.276,0.139-4.818,0.389 c-0.242,0.037-0.487,0.081-0.729,0.126c-1.365,0.255-2.735,0.61-4.051,1.05c-2.513,4.228-4.29,8.948-5.254,13.991L59.508,39.983z%22/%3E%3Cpath fill-opacity=%220.75%22 d=%22M68.879,75.372c-4.845,1.719-9.835,2.509-14.758,2.447 c-0.184-0.164-0.366-0.329-0.545-0.496l-0.005-0.005c-0.361-0.338-0.716-0.685-1.063-1.041l-0.005-0.004 c-0.346-0.357-0.686-0.723-1.016-1.099l-0.004-0.004c-0.164-0.187-0.327-0.377-0.487-0.568l-0.003-0.004 c-0.161-0.191-0.319-0.386-0.476-0.583l-0.002-0.003c-0.156-0.196-0.311-0.396-0.463-0.598l-0.002-0.002 c-0.152-0.201-0.303-0.405-0.45-0.611l-0.002-0.003c-0.147-0.206-0.293-0.415-0.436-0.625l-0.001-0.002 c-0.143-0.212-0.284-0.425-0.422-0.64l-0.002-0.002c-0.139-0.216-0.274-0.433-0.408-0.652l-0.001-0.002 c-0.131-0.214-0.258-0.431-0.384-0.649l-0.01-0.017l0-0.002l-0.008-0.013c-0.124-0.216-0.245-0.435-0.365-0.654l-0.006-0.013 l0-0.001l-0.006-0.012c-0.117-0.216-0.231-0.435-0.344-0.655l-0.014-0.026v-0.001l-0.012-0.024 c-0.114-0.225-0.227-0.452-0.336-0.682c-0.108-0.226-0.212-0.453-0.314-0.681l-0.011-0.024l-0.005-0.011l-0.022-0.054 c-0.096-0.214-0.188-0.428-0.278-0.643l-0.01-0.024l-0.011-0.027c-0.091-0.22-0.18-0.439-0.266-0.66l-0.014-0.036l-0.012-0.03 c-0.088-0.228-0.173-0.455-0.254-0.684l-0.016-0.044c-0.076-0.212-0.149-0.426-0.22-0.64l-0.02-0.06l-0.014-0.044 c-0.072-0.217-0.14-0.435-0.207-0.653l-0.034-0.113c-0.063-0.209-0.123-0.418-0.181-0.628l-0.022-0.083 c-0.06-0.217-0.116-0.436-0.17-0.653l-0.022-0.092c-0.05-0.2-0.097-0.401-0.142-0.603l-0.041-0.187l-0.115-0.552l-0.034-0.171 c-0.037-0.188-0.07-0.375-0.103-0.563l-0.034-0.205c-0.027-0.165-0.054-0.331-0.079-0.496l-0.041-0.283l-0.061-0.459l-0.032-0.266 l-0.053-0.501l-0.023-0.242l-0.039-0.468l-0.021-0.305l-0.001-0.021l-0.021-0.366l-0.001-0.034L43.882,56.2l0-0.008l-0.012-0.366 l-0.001-0.048l-0.006-0.279l-0.004-0.46l0.001-0.307l0.005-0.364v-0.02l0.01-0.344l0.013-0.363l0.002-0.043l0.016-0.319 l0.023-0.362l0.004-0.05c0.014-0.199,0.03-0.397,0.048-0.596l0.009-0.097c0.018-0.192,0.037-0.385,0.059-0.578l0.02-0.17 c0.08-0.677,0.182-1.351,0.307-2.019l0.024-0.125c0.086-0.451,0.182-0.901,0.288-1.348l0.009-0.037 c0.052-0.22,0.107-0.438,0.165-0.656l0.013-0.046c0.056-0.214,0.115-0.427,0.176-0.639l0.02-0.069 c0.06-0.206,0.121-0.409,0.185-0.613l0.029-0.092c0.065-0.206,0.132-0.411,0.202-0.615l0.007-0.022 c4.357-2.543,9.111-4.277,14.018-5.159l-0.013,0.067v0.001l-0.012,0.067l0,0.001l-0.012,0.067v0.001l-0.012,0.068v0l-0.012,0.068 v0.001l-0.012,0.067v0.001l-0.012,0.068v0l-0.012,0.067v0.001l-0.012,0.068v0l-0.011,0.068v0.001l-0.012,0.068v0l-0.012,0.068 v0.001l-0.011,0.068v0.001l-0.011,0.068v0.001l-0.011,0.068v0l-0.011,0.069v0l-0.011,0.068v0.001l-0.012,0.068v0l-0.01,0.069v0 l-0.011,0.068v0.001l-0.01,0.068v0l-0.011,0.069V41.5l-0.01,0.069v0l-0.01,0.068v0.001l-0.01,0.068v0.001l-0.01,0.069v0 l-0.01,0.069v0l-0.009,0.069v0.001l-0.01,0.068v0l-0.01,0.069v0l-0.01,0.069v0l-0.009,0.069v0.001l-0.009,0.069v0l-0.009,0.07v0 l-0.009,0.069v0.001l-0.008,0.069v0l-0.009,0.069l0,0l-0.008,0.069v0l-0.008,0.069v0.001l-0.009,0.069v0l-0.008,0.069v0 l-0.008,0.069v0l-0.008,0.07l-0.008,0.07v0l-0.008,0.069v0.001l-0.008,0.07l-0.007,0.07v0.001l-0.008,0.07l-0.007,0.07v0 l-0.006,0.07v0l-0.008,0.07l-0.007,0.07v0l-0.006,0.07l0,0l-0.006,0.07l-0.007,0.071l-0.007,0.07l-0.006,0.071l-0.006,0.071 l-0.006,0.07l-0.006,0.071l-0.006,0.07l-0.006,0.071v0l-0.006,0.071l-0.005,0.071C58.003,56.126,61.873,67.077,68.879,75.372z%22/%3E%3Cpath fill-opacity=%220.9%22 d=%22M64.765,25.985c-1.182,0.394-2.354,0.866-3.509,1.417 C53.518,31.095,48.047,37.62,45.49,45.143c4.357-2.543,9.11-4.277,14.021-5.179C60.449,34.909,62.256,30.206,64.765,25.985z%22/%3E%3Cpath fill-opacity=%220.38%22 d=%22M59.508,39.983c-0.27,1.46-0.468,2.949-0.587,4.462 c-0.918,11.681,2.952,22.631,9.958,30.926c1.4-0.497,2.788-1.069,4.158-1.723c10.574-5.046,18.124-13.872,21.804-24.088 c-1.13-0.963-2.319-1.879-3.571-2.739C81.613,40.187,70.195,38.063,59.508,39.983%22/%3E%3Cpath fill-opacity=%220.85%22 d=%22M104.333,61.109c1.296-6.293,0.626-13.045-2.354-19.291 c-1.242-2.605-2.808-4.954-4.61-7.006c0.038,5.065-0.837,10.054-2.536,14.742l0.009,0.007 C98.75,52.895,101.928,56.82,104.333,61.109z%22/%3E%3Cpath fill-opacity=%220.9%22 d=%22M68.978,75.337c-4.944,1.753-9.934,2.543-14.827,2.507 c7.091,6.259,16.782,8.964,26.197,7.099c-4.365-2.509-8.248-5.759-11.468-9.57l0.064-0.024h0.001l0.065-0.022l0,0l0.065-0.024 L68.978,75.337z%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Dark mode styles */
+@media (max-width: 860px) {
+    body { font-size: 17px; }
+}
+
+/* =====================================================================
+   Research view (body.research): project list on the left, icon column
+   on the right, the projects in between, set like a LaTeX article.
+   ===================================================================== */
+:root {
+    --hair: #bbb;
+    --paper-veil: rgba(255, 255, 255, .82);
+    --rail-l: 15.5rem;   /* project list */
+    --rail-r: 5rem;      /* icon column */
+}
 @media (prefers-color-scheme: dark) {
-    body {
-        background-color: black;
-        color: white; /* Optional: to ensure text is readable */
-    }
+    :root { --hair: #444; --paper-veil: rgba(0, 0, 0, .7); }
+}
 
-    .icons a {
-        color: white;
-    }
+/* home page: the research view is hidden until it is opened (without JS it
+   simply follows the intro) */
+html.js body:not(.research) #projects, html.js body:not(.viz) #viz-nav,
+html.js body:not(.research) #article { display: none; }
+html:not(.js) #projects, html:not(.js) #viz-nav { display: none; }
 
-    .icons a:hover {
-        color: #90caf9;
+/* body.away: any view other than the home page (research or visualizations) */
+body.away { display: block; }
+body.away #content { display: none; }
+body.research { counter-reset: section figure; }
+
+.num { font-size: .78em; letter-spacing: .02em; }   /* small-caps ion numerals */
+.label { font-variant: small-caps; letter-spacing: .04em; color: var(--ink); margin-right: .45em; }
+p.label { margin: .7rem 0 .2rem; }
+
+/* ---------- icon column (right) ---------- */
+body.away .icons {
+    position: fixed;
+    top: 50%;
+    right: 1.4rem;
+    transform: translateY(-50%);
+    z-index: 5;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .5em;
+    margin: 0;
+    padding: .4em 0 .4em 1rem;
+    width: auto;
+    max-width: none;
+    font-size: 1.35rem;
+    border-top: 0;
+}
+/* in the column the labels sit to the left of the icons */
+body.away .icons a[data-tip]::after { left: auto; right: calc(100% + 1.65rem); bottom: auto; top: 50%; transform: translate(3px, -50%); }
+body.away .icons a[data-tip]:hover::after, body.away .icons a[data-tip]:focus-visible::after { transform: translate(0, -50%); }
+/* the column's vertical rule is its own element so it can grow down from a dot (research.js) */
+.icons .rail-line, .icons .rail-dot { display: none; }
+body.away .icons .rail-line {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    border-left: .6px solid var(--rule);
+    transform-origin: 50% 0;
+    pointer-events: none;
+}
+body.away .icons .rail-dot {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.2px;
+    border-radius: 50%;
+    background: var(--rule);
+    opacity: 0;
+    pointer-events: none;
+}
+/* the clicked word on its way to (or from) the page title */
+.word-fly {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: block;
+    margin: 0;
+    white-space: nowrap;
+    transform-origin: 50% 50%;
+    z-index: 7;
+    pointer-events: none;
+}
+/* the hairline that travels between the home page's rule and the contents' rule */
+.rule-fly {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 0;
+    border-top: .6px solid var(--rule);
+    transform-origin: 0 0;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* ---------- project list (left) ---------- */
+#projects, #viz-nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--rail-l);
+    overflow-y: auto;
+    padding: 2rem 1.2rem 2rem 1.6rem;
+    font-size: .9rem;
+    line-height: 1.3;
+    z-index: 5;
+}
+.home-link { display: flex; align-items: center; gap: .65rem; color: var(--ink); }
+.home-link:hover { text-decoration: none; color: var(--link); }
+.home-link span { font-variant: small-caps; letter-spacing: .04em; font-size: 1.08rem; }
+.avatar-small { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: .6px solid var(--rule); object-fit: cover; }
+
+.nav-title {
+    font-size: 1rem;
+    font-weight: 400;
+    font-variant: small-caps;
+    letter-spacing: .06em;
+    margin: 1.8rem 0 .5rem;
+    padding-bottom: .3rem;
+    border-bottom: .6px solid var(--rule);
+}
+.nav-part { margin: .9rem 0 .3rem; color: var(--ink-3); font-variant: small-caps; letter-spacing: .05em; font-size: .92em; }
+.nav-list, .nav-list ol { list-style: none; margin: 0; padding: 0; }
+.nav-list ol { padding-left: 1.7em; font-size: .95em; }
+.nav-list a {
+    display: block;
+    position: relative;
+    padding: .2rem 0 .2rem 1.7em;
+    color: var(--ink-2);
+}
+.nav-list ol a { padding-left: 1.9em; }
+.nav-list .no { position: absolute; left: 0; color: var(--ink-3); }
+.nav-unnumbered a { padding-left: 0; }
+.nav-list a:hover { color: var(--link); text-decoration: none; }
+.nav-list a.in-path { color: var(--ink); }
+.nav-list a[aria-current="true"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: .6px;
+    text-underline-offset: .22em;
+}
+
+/* ---------- the article ---------- */
+#article {
+    margin: 0 var(--rail-r) 0 var(--rail-l);
+    padding: 1.5rem 2.2rem 5rem;
+}
+#article > * { max-width: 66rem; margin-left: auto; margin-right: auto; }
+
+h2.part {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    font-variant: small-caps;
+    letter-spacing: .1em;
+    color: var(--ink-2);
+    margin-top: 1.4rem;
+    margin-bottom: .4rem;
+}
+h2.part::before, h2.part::after { content: ""; flex: 1; border-top: .6px solid var(--rule); }
+
+.project { padding: 1.6rem 0 2.6rem; scroll-margin-top: .5rem; }
+.project > h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 .8rem;
+    line-height: 1.25;
+    counter-increment: section;
+    counter-reset: subsection;
+}
+.project > h2::before { content: counter(section) "\2003"; }
+.project > h2.nonum { counter-increment: none; }
+.project > h2.nonum::before { content: none; }
+/* every study is one numbered entry (1, 2, 3, ...), with a hairline between entries */
+.sub { scroll-margin-top: .5rem; margin-top: 2rem; padding-top: 2rem; border-top: .6px solid var(--hair); }
+.sub > h3 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .7rem; counter-increment: section; }
+.project > h2:not(.nonum) { font-size: 1.15rem; }   /* numbered entries all look alike */
+.sub > h3::before { content: counter(section) "\2003"; }
+.project + .project { border-top: .6px solid var(--hair); }
+.project > h2.theme { margin-bottom: .6rem; }
+
+.lede, .prose p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.lede { margin-bottom: .6rem; }
+.prose p { margin: 0 0 .8rem; }
+
+/* paragraph left, figure right */
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);   /* text and figure share the row equally */
+    gap: 2.4rem;
+    align-items: start;
+}
+
+/* ---------- figures and the slideshow ----------
+   research.js moves each figure's pictures into one .frame whose aspect ratio is fixed
+   (set inline), so the controls and caption stay put; slides are letterboxed inside it. */
+figure.slides { margin: 0; outline-offset: 4px; }
+@media (min-width: 861px) {
+    /* when the paragraph is longer than the figure, the figure stays in view beside it */
+    .row > figure.slides { position: sticky; top: 1.2rem; }
+}
+figure.slides:focus-visible { outline: 1.5px solid var(--link); }
+.slide img { display: block; width: 100%; height: auto; }   /* no-JS fallback */
+.frame { position: relative; width: 100%; cursor: zoom-in; }
+.frame picture { position: absolute; inset: 0; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.frame picture.off, .caps .cap.off { display: none; }
+/* a large "+" centered on the figure on hover: click to open the full-screen viewer */
+.zoom-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 3.2rem;
+    height: 3.2rem;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font: 400 2rem/1 var(--serif);
+    color: var(--ink);
+    background: var(--paper-veil);
+    border: .6px solid var(--ink);
+    border-radius: 0;
+    cursor: zoom-in;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+.frame:hover .zoom-btn, .zoom-btn:focus-visible, figure.slides:focus-visible .zoom-btn { opacity: 1; }
+.zoom-btn:hover { background: var(--ink); color: var(--paper); }
+.zoom-btn:focus-visible { outline: 1.5px solid var(--link); outline-offset: 1px; }
+@media (hover: none) {   /* touch screens: always shown, small, in the corner */
+    .zoom-btn { top: .45rem; left: auto; right: .45rem; transform: none; width: 1.7rem; height: 1.7rem; font-size: 1.15rem; opacity: .85; }
+}
+.cap { font-size: .84rem; line-height: 1.4; margin: .5rem 0 0; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.cap .fignum { font-weight: 700; }
+/* on the page only the figure's first sentence and source show; the viewer shows it all */
+.caps .cap-more { display: none; }
+/* beside the text a figure shows only "Figure N · enlarge"; its caption is read in the viewer
+   (without JS the captions stay under the pictures) */
+html.js figure.slides .caps { display: none; }
+.fig-label {
+    display: block;
+    width: 100%;
+    margin: .35rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font: 400 .8rem/1.2 var(--serif);
+    letter-spacing: .02em;
+    text-align: center;
+    cursor: zoom-in;
+}
+.fig-label:hover { color: var(--link); }
+.fig-label:focus-visible { outline: 1.5px solid var(--link); outline-offset: 2px; }
+.fig-label .sep { margin: 0 .45em; }
+
+/* slideshow controls: a dot per slide; the arrows and the count appear on hover (or focus) */
+.fig-tools { display: flex; justify-content: center; margin-top: .4rem; font-size: .84rem; line-height: 1; }
+.fig-nav { position: relative; display: inline-flex; align-items: center; }
+.fig-dots { display: inline-flex; align-items: center; }
+.fig-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2rem;
+    height: 1.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+.fig-dot::before {
+    content: "";
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: .8px solid var(--ink-3);
+    transition: background-color .2s, border-color .2s;
+}
+.fig-dot:hover::before { border-color: var(--ink); }
+.fig-dot[aria-current]::before { background: var(--ink); border-color: var(--ink); }
+.fig-arrow {
+    padding: 0 .45rem;
+    border: 0;
+    background: none;
+    font: 400 1.2rem/1 var(--serif);
+    color: var(--ink-2);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .15s ease, color .15s ease;
+}
+.fig-arrow:hover { color: var(--link); }
+.fig-tools .count {
+    position: absolute;   /* beside the arrows, so the dots stay centred under the figure */
+    left: 100%;
+    margin-left: .3rem;
+    white-space: nowrap;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums lining-nums;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+figure.slides:hover .fig-arrow, figure.slides:hover .fig-tools .count,
+figure.slides:focus-visible .fig-arrow, figure.slides:focus-visible .fig-tools .count,
+figure.slides:has(:focus-visible) .fig-arrow, figure.slides:has(:focus-visible) .fig-tools .count { opacity: 1; }
+.fig-dot:focus-visible, .fig-arrow:focus-visible { outline: 1.5px solid var(--link); outline-offset: -1px; }
+@media (hover: none) {   /* touch: swipe or tap a dot; the count stays visible */
+    .fig-arrow { display: none; }
+    .fig-tools .count { opacity: 1; }
+}
+.btn {
+    font-family: var(--serif);
+    font-size: .84rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: .6px solid var(--ink);
+    border-radius: 0;
+    padding: .1rem .6rem;
+    cursor: pointer;
+    font-variant: small-caps;
+    letter-spacing: .04em;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn:focus-visible { outline: 1.5px solid var(--link); outline-offset: 1px; }
+
+/* ---------- collaborators, papers, talks ---------- */
+.meta { margin-top: 1.3rem; font-size: .88rem; line-height: 1.4; }
+/* with JS: a row of toggles side by side, and below it the one open panel */
+.meta-bar { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.6em; }
+.meta-toggle {
+    padding: .15rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1.04em;
+    font-variant: small-caps;
+    letter-spacing: .05em;
+    color: var(--link);
+    cursor: pointer;
+    transition: color .2s ease;
+}
+.meta-toggle:hover { color: var(--ink); }
+.meta-toggle[aria-expanded="true"] { color: var(--ink); }
+.meta-toggle:focus-visible { outline: 1.5px solid var(--link); outline-offset: 2px; }
+.meta-toggle .chev {   /* a small chevron: points right, turns down when open */
+    display: inline-block;
+    width: .34em;
+    height: .34em;
+    margin: 0 .1em 0 .45em;
+    border-right: .09em solid currentColor;
+    border-bottom: .09em solid currentColor;
+    transform: translateY(-.12em) rotate(-45deg);
+    transition: transform .25s ease;
+}
+.meta-toggle[aria-expanded="true"] .chev { transform: translateY(-.22em) rotate(45deg); }
+.meta-panel { padding-top: .55rem; }
+.meta-panel > p { margin: 0 0 .3rem; }
+.meta-panel > p.label { margin: .8rem 0 .3rem; }
+.meta > p { margin: .5rem 0; }
+ul.refs { list-style: none; padding: 0; margin: 0; }
+.refs li { padding-left: 1.5em; text-indent: -1.5em; margin-bottom: .3rem; }
+#p-other ul.refs { font-size: .88rem; line-height: 1.4; }
+#p-other p.label { font-size: .95rem; margin-top: 1rem; }
+
+/* ---------- narrow screens: list becomes a bar, icons go to the bottom ---------- */
+@media (max-width: 860px) {
+    body.away { display: flex; flex-direction: column; }
+    body.viz #viz , body.sw #sw{ order: 2; margin: 0; padding: .5rem 16px 2rem; }
+    body.away #sitenav, body.nav-live #sitenav { top: .7rem; left: 16px; }
+    body.away:not(.nav-live) #sitenav { position: absolute; }   /* scrolls away; the bar takes over */
+    body.research #projects, body.viz #viz-nav { padding-top: .45rem; }
+    .viz-item figcaption { text-align: left; }
+    body.research #projects, body.viz #viz-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: auto;
+        width: auto;
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        padding: .45rem 16px;
+        overflow-x: auto;
+        white-space: nowrap;
+        background: var(--paper);
+        border-bottom: .6px solid var(--rule);
     }
+    #projects .home-link span, #viz-nav .home-link span, #projects .nav-title, #viz-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #projects .nav-list ol, #viz-nav .nav-list ol { display: none; }
+    .avatar-small { width: 2rem; height: 2rem; }
+    #projects .nav-list, #viz-nav .nav-list { display: flex; gap: .9rem; }
+    #projects .nav-list a, #viz-nav .nav-list a { padding: .2rem 0 .2rem 1.1em; }
+    #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a { padding-left: 0; }
+    body.research #toc-hero, body.viz #viz-hero { order: 1; margin-right: 0; min-height: 92vh; padding: 2.5rem 16px; }
+    #toc-hero .toc-lists, #viz-hero .toc-lists { font-size: 1.05rem; }
+    .toc-title { font-size: 2.1rem; }
+    .toc-heading { font-size: 1.15rem; }
+    body.research #article { order: 2; margin: 0; padding: .5rem 16px 2rem; }
+    body.away .icons {
+        order: 3;
+        position: static;
+        transform: none;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .7em 1em;
+        margin: 0 auto 2rem;
+        padding: 1rem 16px 0;
+        max-width: calc(6 * 1.2em + 5 * 1em + 32px);
+        border-top: .6px solid var(--rule);
+    }
+    body.away .icons .rail-line, body.away .icons .rail-dot { display: none; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+    .lede, .prose p, .cap { text-align: left; }
+    .project, .sub, .viz-item, .sw-item { scroll-margin-top: 3.6rem; }
+}
+
+sup, sub { line-height: 0; }
+
+/* ---------- full-screen figure viewer ---------- */
+html.lb-open { overflow: hidden; }
+#lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto 7.2rem;   /* image box, controls, caption: fixed */
+    gap: .7rem;
+    padding: 2.5vh 3vw 1.5vh;
+    background: var(--paper);   /* white in light mode, black in dark mode */
+    color: var(--ink);
+    font-family: var(--serif);
+}
+#lightbox[hidden] { display: none; }
+.lb-stage { min-height: 0; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.lb-stage img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+.lb-stage.zoomed { display: block; overflow: auto; cursor: default; }
+.lb-stage.zoomed img { max-width: none; max-height: none; margin: 0 auto; cursor: zoom-out; }
+.lb-stage.zoomed.dragging, .lb-stage.zoomed.dragging img { cursor: grabbing; user-select: none; }
+.lb-bar { display: flex; justify-content: center; align-items: baseline; gap: .9rem; font-size: .9rem; }
+.lb-count { color: var(--ink-3); min-width: 4em; text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+#lightbox .btn { background: transparent; color: var(--ink); border-color: var(--ink); font-size: .9rem; }
+#lightbox .btn:hover { background: var(--ink); color: var(--paper); }
+/* "−" in the corner closes the viewer */
+#lightbox .lb-min {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    width: 2.2rem;
+    height: 2.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font: 400 1.5rem/1 var(--serif);
+    color: var(--ink);
+    background: var(--paper);
+    border: .6px solid var(--ink);
+    border-radius: 0;
+    cursor: zoom-out;
+}
+#lightbox .lb-min:hover { background: var(--ink); color: var(--paper); }
+#lightbox .lb-min:focus-visible { outline: 1.5px solid var(--link); outline-offset: 2px; }
+.lb-cap {
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+    overflow-y: auto;
+    font-size: .92rem;
+    line-height: 1.45;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+}
+.lb-cap a { color: var(--link); }
+@media (max-width: 860px) {
+    #lightbox { grid-template-rows: minmax(0, 1fr) auto 9rem; padding: 2vh 12px 1vh; }
+    .lb-cap { font-size: .85rem; text-align: left; }
+    #lightbox .lb-min { top: .6rem; right: .6rem; }
+}
+
+/* ---------- site header (top left, in both views) ----------
+   Set like the home page's link line (small caps, same em-based spacing), so that line can
+   shrink into it exactly.  body.nav-live shows it during the flight to and from the home page. */
+#sitenav { display: none; }
+body.away #sitenav, body.nav-live #sitenav {
+    display: block;
+    position: fixed;
+    top: 1rem;
+    left: 1.6rem;
+    z-index: 6;
+    white-space: nowrap;
+    transform-origin: 0 0;
+    font-variant: small-caps;
+    letter-spacing: .06em;
+    font-size: .8rem;
+    line-height: 1.3;
+}
+#sitenav a { color: var(--link); transition: color .3s; }
+#sitenav a[aria-current] { color: var(--ink); cursor: default; }
+#sitenav a[aria-current]:hover { text-decoration: none; }
+#sitenav .sep { margin: 0 .6em; color: var(--ink-3); }
+body.research #projects, body.viz #viz-nav { padding-top: 3.6rem; }   /* room for the header */
+
+/* ---------- visualizations view ---------- */
+html.js body:not(.viz) #viz , html.js body:not(.sw) #sw{ display: none; }
+#viz , #sw{ margin: 0 var(--rail-r); padding: 4.5rem 2rem 4rem; }
+#viz > * , #sw > *{ max-width: 60rem; margin-left: auto; margin-right: auto; }
+#viz .toc-byline , #sw .toc-byline{ margin-bottom: 3rem; }
+/* with the script, the title and contents sit in a block above (#viz-hero, built by research.js)
+   and the list docks in a sidebar (#viz-nav), as in the research view */
+html.js #viz .viz-head { display: none; }
+@media (min-width: 861px) {
+    html.js body.viz #viz { margin: 0 var(--rail-r) 0 var(--rail-l); padding: 1.5rem 2.2rem 5rem; }
+}
+.viz-item { margin-bottom: 3rem; }
+.viz-item figure { margin: 1rem 0 0; }
+.viz-frame { border: .6px solid var(--rule); background: var(--paper); line-height: 0; }
+.viz-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--paper); }
+.viz-item figcaption { margin-top: .9rem; font-size: .95rem; line-height: 1.5; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.viz-links { margin: .6rem 0 0; font-size: .9rem; color: var(--ink-3); }
+.viz-links .sep { margin: 0 .5em; }
+
+/* ---------- title block: large table of contents at the top of the research view ----------
+   Built by research.js from the sidebar's lists.  Until it scrolls away the sidebar is hidden;
+   then the entries shrink into the sidebar (body.toc-docked). */
+#toc-hero, #viz-hero { display: none; }
+body.research #toc-hero, body.viz #viz-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin-right: var(--rail-r);
+    padding: 3rem 16px;
+}
+.toc-inner { width: 100%; max-width: 38rem; }
+.toc-title { font-size: 2.7rem; font-weight: 400; text-align: center; margin: 0 0 .25rem; line-height: 1.2; }
+.toc-byline { text-align: center; margin: 0 0 2.8rem; font-variant: small-caps; letter-spacing: .05em; font-size: 1.2rem; }
+.toc-byline a { color: var(--ink-2); }
+.toc-heading {
+    font-size: 1.4rem;
+    font-weight: 400;
+    font-variant: small-caps;
+    letter-spacing: .06em;
+    margin: 0 0 .5rem;
+    padding-bottom: .35rem;
+    border-bottom: .6px solid var(--rule);
+}
+#toc-hero .toc-lists, #viz-hero .toc-lists { font-size: 1.38rem; line-height: 1.35; }
+#toc-hero .nav-part, #viz-hero .nav-part { font-size: .8em; margin: 1.1rem 0 .3rem; }
+#toc-hero .nav-list a, #viz-hero .nav-list a { padding: .28rem 0 .28rem 1.9em; }
+#toc-hero .nav-list ol a, #viz-hero .nav-list ol a { padding-left: 2.1em; }
+#toc-hero .nav-unnumbered a, #viz-hero .nav-unnumbered a { padding-left: 0; }
+#toc-hero .nav-unnumbered, #viz-hero .nav-unnumbered { margin-top: .9rem; }
+/* The move from the contents to the sidebar follows the scroll: research.js sets transform and
+   opacity on these elements every frame (see applyDock).  Only the list that is fully shown takes
+   clicks. */
+#toc-hero .toc-heading, #viz-hero .toc-heading, #toc-hero .nav-part, #viz-hero .nav-part, #toc-hero .nav-list a, #viz-hero .nav-list a,
+#projects .nav-title, #viz-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #projects .nav-list a, #viz-nav .nav-list a {
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+}
+html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav { pointer-events: none; }
+@media (min-width: 861px) {   /* until the script runs: sidebar entries hidden at the top */
+    html.js body.research:not(.toc-docked) #projects .nav-title, html.js body.viz:not(.toc-docked) #viz-nav .nav-title,
+    html.js body.research:not(.toc-docked) #projects .nav-part, html.js body.viz:not(.toc-docked) #viz-nav .nav-part,
+    html.js body.research:not(.toc-docked) #projects .nav-list a, html.js body.viz:not(.toc-docked) #viz-nav .nav-list a,
+    html.js body.research:not(.toc-docked) #projects .home-link, html.js body.viz:not(.toc-docked) #viz-nav .home-link { opacity: 0; }
+}
+@media (max-width: 860px) {   /* phones: the bar sits above the screen until it slides in */
+    html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav { transform: translateY(-100%); }
+}
+body.toc-docked #toc-hero .toc-lists, body.toc-docked #viz-hero .toc-lists, body.toc-docked #toc-hero .toc-home, body.toc-docked #viz-hero .toc-home { pointer-events: none; }
+
+/* "+" and "−" drawn as bars, centered exactly in their squares (text glyphs sit off-center) */
+.zoom-btn, #lightbox .lb-min { font-size: 0; }
+.zoom-btn::before, .zoom-btn::after, #lightbox .lb-min::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46%;
+    height: 1.5px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+}
+.zoom-btn::after { width: 1.5px; height: 46%; }
+#lightbox .lb-min::before { width: 44%; }
+@media (hover: none) {
+    .zoom-btn::before { width: 50%; height: 1.2px; }
+    .zoom-btn::after { width: 1.2px; height: 50%; }
+}
+
+/* ---------- software view (#software, #s-...) ---------- */
+.sw-intro { max-width: 60rem; margin: 0 auto 2.4rem; color: var(--ink-2); text-align: center; }
+.sw-item { margin-bottom: 3rem; }
+.sw-row { display: flex; align-items: center; gap: 1.8rem; }
+.sw-logo { flex: 0 0 auto; line-height: 0; }
+/* each logo links to the animal on Wikipedia; on hover its ink turns the link colour, like the
+   site's links and icons */
+.sw-logo-link { flex: 0 0 auto; line-height: 0; position: relative; display: block; }
+.sw-logo-link:focus-visible { outline: 1.5px solid var(--link); outline-offset: 4px; }
+.sw-logo-link .sw-logo-alt { position: absolute; inset: 0; opacity: 0; }
+.sw-logo-link .sw-logo-alt img { width: 100%; height: 100%; display: block; }
+.sw-logo-link:hover .sw-logo-alt, .sw-logo-link:focus-visible .sw-logo-alt { opacity: 1; }
+.sw-logo img { width: 9.5rem; height: 9.5rem; display: block; }
+.sw-head { min-width: 0; }
+.sw-head .toc-heading { margin: 0 0 .35rem; }
+.sw-head .toc-heading { font-variant: normal; letter-spacing: 0; }   /* package names stay lowercase, as in the logos */
+.sw-name { font-size: 1.35em; }
+.sw-text { margin: 0 0 .5rem; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.sw-head .viz-links { margin: 0; }
+@media (max-width: 600px) {
+    .sw-row { flex-direction: column; align-items: flex-start; gap: .8rem; }
+    .sw-logo img { width: 7.5rem; height: 7.5rem; }
+    .sw-text { text-align: left; }
+}
+
+
+/* ---------- first-author papers: a dot in the margin, the title in bold italic ---------- */
+.refs li { position: relative; }
+.refs li:not(.first-author) { color: var(--ink-2); }
+.refs li.first-author { color: var(--ink); }
+.refs li.first-author > i:first-of-type { font-weight: 700; }
+.refs li.first-author::before {
+    content: "";
+    position: absolute;
+    left: -.85em;
+    top: .52em;
+    width: .36em;
+    height: .36em;
+    border-radius: 50%;
+    background: var(--link);
 }

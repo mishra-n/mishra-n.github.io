@@ -1,0 +1,1060 @@
+/* Research view: home <-> research transition, project scroll-spy, figure slideshows.
+   No libraries.  The research view is on whenever the URL hash is #research or #p-...,
+   the visualizations view for #visualizations or #v-..., the software view for #software or #s-... */
+(function () {
+  "use strict";
+
+  const body = document.body;
+  const content = document.getElementById("content");
+  const nav = document.getElementById("projects");
+  const main = document.getElementById("article");
+  if (!content || !nav || !main) return;
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const EASE = "cubic-bezier(.4, 0, .2, 1)";
+  const isResearch = (h) => h === "#research" || /^#p-/.test(h);
+  const icons = () => Array.from(document.querySelectorAll(".icons > li"));
+  const rects = () => icons().map((li) => li.getBoundingClientRect());
+  let token = 0; // cancels a transition when another one starts
+
+  /* ---------- FLIP: animate each icon from its old position to its new one ---------- */
+  function flipIcons(first) {
+    const last = rects();
+    icons().forEach((li, i) => {
+      const f = first[i], l = last[i];
+      if (!f || !l || !l.width) return;
+      const dx = f.left + f.width / 2 - (l.left + l.width / 2);
+      const dy = f.top + f.height / 2 - (l.top + l.height / 2);
+      const s = f.width / l.width;
+      li.animate(
+        [{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: "none" }],
+        { duration: 560, delay: i * 28, easing: EASE, fill: "backwards" }
+      );
+    });
+  }
+
+  function fade(el, frames, opts) {
+    return el.animate(frames, Object.assign({ easing: EASE, fill: "both" }, opts));
+  }
+  // resolve when an animation ends, or after its duration if the page is not painting
+  function done(anim, ms) {
+    return Promise.race([anim.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms + 60))]);
+  }
+  function clearAnims(el) {
+    el.getAnimations().forEach((a) => a.cancel());
+  }
+
+  /* ---------- rules: the home page's hairline travels to the contents' hairline, and the icon
+     column's vertical rule grows down from a dot ---------- */
+  const iconList = document.querySelector(".icons");
+  const railLine = document.createElement("span");
+  const railDot = document.createElement("span");
+  railLine.className = "rail-line";
+  railDot.className = "rail-dot";
+  railLine.setAttribute("aria-hidden", "true");
+  railDot.setAttribute("aria-hidden", "true");
+  iconList.append(railLine, railDot);
+
+  // where a hairline is drawn on screen: {x, y, w, el, side}, or null if it is not in view
+  function ruleAt(el, side) {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return null;
+    if (parseFloat(getComputedStyle(el).opacity) < 0.5) return null;
+    return { x: r.left, y: side === "top" ? r.top : r.bottom - 0.6, w: r.width, el, side };
+  }
+  const homeRule = () => ruleAt(iconList, "top");
+  function contentsRule(t) {
+    // the contents' rule, or the sidebar's title rule once the contents have docked there
+    const docked = body.classList.contains("toc-docked");
+    return (!docked && ruleAt(t.hero.querySelector(".toc-heading"), "bottom")) ||
+      (narrow.matches ? null : ruleAt(t.side.querySelector(".nav-title"), "bottom"));
+  }
+  const hideRule = (r, on) => {
+    if (r) r.el.style[r.side === "top" ? "borderTopColor" : "borderBottomColor"] = on ? "transparent" : "";
+  };
+
+  let flying = null; // the hairline in flight
+  function stopFly() {
+    if (!flying) return;
+    flying.el.remove();
+    hideRule(flying.from, false);
+    hideRule(flying.to, false);
+    flying = null;
+  }
+  // draw a hairline on top of rule `from` (which is hidden) until flyTo() moves it
+  function liftRule(from) {
+    stopFly();
+    if (!from) return;
+    const el = document.createElement("div");
+    el.className = "rule-fly";
+    el.style.width = from.w + "px";
+    el.style.transform = `translate(${from.x}px, ${from.y}px)`;
+    body.appendChild(el);
+    hideRule(from, true);
+    flying = { el, from, to: null };
+  }
+  function flyTo(to, my) {
+    if (!flying) return;
+    const { el, from } = flying;
+    if (!to) { // nowhere to land: the line just fades
+      done(fade(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 }), 260).then(() => { if (my === token) stopFly(); });
+      return;
+    }
+    flying.to = to;
+    hideRule(to, true);
+    el.style.width = to.w + "px";
+    el.style.transform = `translate(${to.x}px, ${to.y}px)`;
+    const anim = el.animate(
+      [{ transform: `translate(${from.x}px, ${from.y}px) scaleX(${from.w / to.w})` },
+        { transform: `translate(${to.x}px, ${to.y}px)` }],
+      { duration: 620, easing: EASE });
+    done(anim, 620).then(() => { if (my === token) stopFly(); });
+  }
+
+  function growRail() {
+    if (narrow.matches) return;
+    // a dot appears at the top of the column, the rule runs down from it, and the dot melts into it
+    railDot.animate([
+      { offset: 0, opacity: 0, transform: "scale(0)" },
+      { offset: 0.18, opacity: 1, transform: "scale(1)" },
+      { offset: 0.72, opacity: 1, transform: "scale(1)" },
+      { offset: 1, opacity: 0, transform: "scale(.2)" }],
+      { duration: 1000, delay: 120, easing: "ease-in-out" });
+    railLine.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+      { duration: 640, delay: 300, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "backwards" });
+  }
+  function shrinkRail() {
+    if (narrow.matches) return;
+    railLine.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+      { duration: 200, easing: EASE, fill: "forwards" });
+  }
+  const resetRail = () => [railLine, railDot].forEach(clearAnims);
+
+  /* ---------- title block: a large table of contents at the top of each view ----------
+     Built from the view's sidebar lists, so the contents only live in one place.  While it is in
+     view the sidebar is hidden; once it scrolls away the entries shrink into the sidebar.
+     The research view (#projects -> #toc-hero) and the visualizations view (#viz-nav ->
+     #viz-hero) each get one; only the open view's is ever measured or moved. */
+  const viz = document.getElementById("viz");
+  const vizNav = document.getElementById("viz-nav");
+  const sw = document.getElementById("sw");      // short page: no contents block or sidebar
+  function makeToc(view, side, article, title, heroId) {
+    const hero = document.createElement("header");
+    hero.id = heroId;
+    hero.innerHTML =
+      '<div class="toc-inner">' +
+      `<h1 class="toc-title">${title}</h1>` +
+      '<p class="toc-byline"><a href="./" class="toc-home">Nishant Mishra</a></p>' +
+      '<h2 class="toc-heading">Contents</h2>' +
+      '<div class="toc-lists"></div>' +
+      "</div>";
+    const heroLists = hero.querySelector(".toc-lists");
+    side.querySelectorAll(":scope > .nav-part, :scope > .nav-list").forEach((el) => heroLists.appendChild(el.cloneNode(true)));
+    article.parentNode.insertBefore(hero, article);
+    const links = Array.from(side.querySelectorAll('.nav-list a[href^="#"]'));
+    return {
+      view, side, article, hero, heroLists, links,
+      // elements that fly between the two lists: headings, part labels and every entry, in order
+      sideFly: [side.querySelector(".nav-title")].concat(
+        Array.from(side.querySelectorAll(":scope > .nav-part, .nav-list a"))),
+      heroFly: [hero.querySelector(".toc-heading")].concat(
+        Array.from(heroLists.querySelectorAll(":scope > .nav-part, .nav-list a"))),
+      heroOnly: [hero.querySelector(".toc-title"), hero.querySelector(".toc-byline")],
+      sideOnly: [side.querySelector(".home-link")],
+      heroLinks: Array.from(heroLists.querySelectorAll('.nav-list a[href^="#"]')),
+      targets: links.map((a) => document.querySelector(a.hash)),
+      geo: null,
+      lastE: -1,
+    };
+  }
+  const TOCS = { research: makeToc("research", nav, main, "Research", "toc-hero") };
+  if (viz && vizNav) TOCS.viz = makeToc("viz", vizNav, viz, "Visualizations", "viz-hero");
+  const activeToc = () => Object.values(TOCS).find((t) => body.classList.contains(t.view)) || null;
+
+  /* The move is tied to the scroll position, not to a timer: progress e goes 0 -> 1 over the
+     first ~55% of the title block's height.  Each contents element slides and shrinks toward its
+     place in the sidebar while fading out, and its sidebar twin travels the same path while
+     fading in, so scrolling back reverses it exactly.  Positions are cached by measure(). */
+  const fontPx = (el) => parseFloat(getComputedStyle(el).fontSize) || 16;
+
+  function clearDockStyles(t) {
+    t.heroFly.concat(t.sideFly, t.heroOnly, t.sideOnly, [t.side]).forEach((el) => {
+      el.style.transform = "";
+      el.style.opacity = "";
+    });
+    t.side.style.overflow = "";
+  }
+  function measure() {
+    const t = activeToc();
+    if (!t) return;
+    clearDockStyles(t);
+    const y = window.scrollY;
+    t.geo = {
+      range: Math.max(1, t.hero.offsetHeight * 0.55),
+      pairs: t.heroFly.map((h, i) => {
+        const s = t.sideFly[i];
+        const hr = h.getBoundingClientRect(), sr = s.getBoundingClientRect();
+        // contents: document position; sidebar: viewport position (it is fixed)
+        return { h, s, hx: hr.left, hy: hr.top + y, sx: sr.left, sy: sr.top, k: fontPx(h) / fontPx(s) };
+      }),
+    };
+    t.lastE = -1;
+    applyDock();
+  }
+  function applyDock() {
+    const t = activeToc();
+    if (!t) return;
+    if (!t.geo) return measure();
+    const side = t.side;
+    const y = window.scrollY;
+    const p = Math.min(1, Math.max(0, y / t.geo.range));
+    const e = reduce.matches ? (p < 0.5 ? 0 : 1) : p * p * (3 - 2 * p);
+    if (Math.abs(e - t.lastE) < 1e-4) return;
+    t.lastE = e;
+    body.classList.toggle("toc-docked", e > 0.98);
+    if (narrow.matches) {
+      // phones: the top bar slides down with the scroll
+      side.style.transform = e < 1 ? `translateY(${(-100 * (1 - e)).toFixed(2)}%)` : "";
+      side.style.opacity = String(e);
+      t.heroOnly.forEach((el) => (el.style.opacity = ""));
+      return;
+    }
+    side.style.overflow = e < 1 ? "visible" : ""; // let entries travel outside the sidebar box
+    // the two copies swap over the middle of the move only, so the overlap is brief
+    const q = Math.min(1, Math.max(0, (e - 0.38) / 0.24));
+    const f = q * q * (3 - 2 * q);
+    t.geo.pairs.forEach(({ h, s, hx, hy, sx, sy, k }) => {
+      const dx = sx - hx, dy = sy - (hy - y);
+      h.style.transform = e > 0 ? `translate(${(dx * e).toFixed(1)}px, ${(dy * e).toFixed(1)}px) scale(${(1 + (1 / k - 1) * e).toFixed(4)})` : "";
+      h.style.opacity = String(1 - f);
+      s.style.transform = e < 1 ? `translate(${(-dx * (1 - e)).toFixed(1)}px, ${(-dy * (1 - e)).toFixed(1)}px) scale(${(k + (1 - k) * e).toFixed(4)})` : "";
+      s.style.opacity = String(f);
+    });
+    t.heroOnly.forEach((el) => (el.style.opacity = String(1 - e)));
+    t.sideOnly.forEach((el) => (el.style.opacity = String(e)));
+  }
+  function resetDock(t) {
+    t.geo = null;
+    t.lastE = -1;
+    clearDockStyles(t);
+    body.classList.remove("toc-docked");
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+    const t = activeToc();
+    if (t && t.geo) measure();
+  });
+
+  /* ---------- scrolling ---------- */
+  function jump(hash, smooth) {
+    if (!hash || hash === "#research" || hash === "#visualizations" || hash === "#software") {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const el = document.querySelector(hash);
+    if (!el) return;
+    const instant = !smooth || reduce.matches;
+    el.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "start" });
+    if (instant) { spy(); applyDock(); }
+  }
+
+  /* ---------- a word grows into a page title (and back) ----------
+     Two copies make the trip: the word as it was (fading out) and as it will be (fading in).
+     Several words can be in flight at once (switching views: the old title shrinks into the
+     header while the clicked header word grows into the new title). */
+  const WORD_CSS = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontVariantCaps", "letterSpacing", "lineHeight", "color"];
+  let flights = [];
+  function visibleRect(el) {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return null;
+    if (parseFloat(getComputedStyle(el).opacity) < 0.5) return null;
+    return r;
+  }
+  function wordCopy(el, r, color) {
+    const cs = getComputedStyle(el);
+    const c = document.createElement("span");
+    c.className = "word-fly";
+    c.setAttribute("aria-hidden", "true");
+    c.textContent = el.textContent.trim();
+    WORD_CSS.forEach((k) => (c.style[k] = cs[k]));
+    if (color) c.style.color = color;
+    body.appendChild(c);
+    const cr = c.getBoundingClientRect(); // centre the copy on the original
+    c.style.left = r.left + r.width / 2 - cr.width / 2 + "px";
+    c.style.top = r.top + r.height / 2 - cr.height / 2 + "px";
+    return c;
+  }
+  // a word that stays in place hands over to its flying copy (never both drawn at full strength)
+  const HAND_IN = [{ opacity: 0 }, { offset: 0.3, opacity: 0 }, { offset: 0.7, opacity: 1 }, { opacity: 1 }];
+  const HAND_OUT = [{ opacity: 1 }, { offset: 0.3, opacity: 1 }, { offset: 0.7, opacity: 0 }, { opacity: 0 }];
+  function endFlight(f) {
+    (f.held || []).forEach((x) => x.cancel());
+    [f.a, f.b].forEach((c) => c && c.remove());
+    [f.from, f.to].forEach((el) => el && (el.style.visibility = ""));
+    if (f.keepFrom) f.keepFrom.style.opacity = "";
+    flights = flights.filter((x) => x !== f);
+  }
+  function stopWord() {
+    flights.slice().forEach(endFlight);
+  }
+  // keep: the original stays in place (a header word) while its copy flies off
+  function liftWord(from, keep) {
+    const r = visibleRect(from);
+    if (!r) return null;
+    const f = { from: keep ? null : from, keepFrom: keep ? from : null, held: [], r, a: wordCopy(from, r), b: null, to: null, px: fontPx(from) };
+    if (keep) from.style.opacity = "0"; // until the copy leaves (see landWord)
+    else from.style.visibility = "hidden";
+    flights.push(f);
+    return f;
+  }
+  // keep: the target stays visible (a header word) and the arriving copy settles onto it;
+  // color: the colour the target will have when the copy arrives
+  function landWord(f, to, my, opt) {
+    if (!f) return;
+    const o = opt || {};
+    const end = () => { if (my === token) endFlight(f); };
+    const t = visibleRect(to);
+    if (!t) {
+      if (f.keepFrom) f.keepFrom.style.opacity = "";
+      done(fade(f.a, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 }), 260).then(end);
+      return;
+    }
+    const { a, r } = f;
+    const b = wordCopy(to, t, o.color);
+    f.b = b;
+    if (!o.keep) { to.style.visibility = "hidden"; f.to = to; }
+    const dx = t.left + t.width / 2 - (r.left + r.width / 2);
+    const dy = t.top + t.height / 2 - (r.top + r.height / 2);
+    const k = fontPx(to) / f.px;
+    const opts = { duration: 620, easing: EASE, fill: "forwards" };
+    if (f.keepFrom) { f.held.push(f.keepFrom.animate(HAND_IN, opts)); f.keepFrom.style.opacity = ""; }
+    if (o.keep) f.held.push(to.animate(HAND_OUT, opts));
+    a.animate([{ transform: "none", opacity: 1 }, { offset: 0.3, opacity: 1 }, { offset: 0.7, opacity: 0 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0 }], opts);
+    done(b.animate([{ transform: `translate(${-dx}px, ${-dy}px) scale(${1 / k})`, opacity: 0 }, { offset: 0.3, opacity: 0 },
+      { offset: 0.7, opacity: 1 }, { transform: "none", opacity: 1 }], opts), 620).then(end);
+  }
+
+  /* ---------- the site header: the home page's link line, shrunk into the top-left corner ----------
+     It is set like that line (small caps, em-based spacing), so a translate + scale lays it
+     exactly over the line.  Entering a view, the line lifts off and shrinks into the corner as
+     the header ("Home ·" fades in ahead of it); leaving, the header grows back into the line. */
+  const sitenav = document.getElementById("sitenav");
+  const navLink = {};
+  sitenav.querySelectorAll("a[data-view]").forEach((a) => (navLink[a.dataset.view] = a));
+  const navLead = [navLink.home, navLink.home.nextElementSibling]; // "Home ·" is not on the home line
+  const moreLine = content.querySelector(".more");
+  const homeWord = document.getElementById("to-research");
+  const linkColor = () => getComputedStyle(body).getPropertyValue("--link").trim() || null;
+  function markNav(name) {
+    Object.keys(navLink).forEach((k) => {
+      if (k === name) navLink[k].setAttribute("aria-current", "page");
+      else navLink[k].removeAttribute("aria-current");
+    });
+  }
+  // the transform that lays the header (at rest, displayed) exactly over the home page's link line
+  function onLine() {
+    const h = visibleRect(homeWord);
+    const n = navLink.research.getBoundingClientRect();
+    const box = sitenav.getBoundingClientRect();
+    if (!h || !n.width) return null;
+    const k = fontPx(homeWord) / fontPx(navLink.research);
+    const tx = h.left - box.left - k * (n.left - box.left);
+    const ty = h.top + h.height / 2 - box.top - k * (n.top + n.height / 2 - box.top);
+    return `translate(${tx}px, ${ty}px) scale(${k})`;
+  }
+  function resetNav() {
+    [sitenav, ...sitenav.children].forEach((el) => {
+      clearAnims(el);
+      el.style.transform = "";
+      el.style.opacity = "";
+    });
+    body.classList.remove("nav-live");
+    if (moreLine) moreLine.style.visibility = "";
+  }
+  // move the header between the line (`line`, from onLine()) and its corner
+  function flyNav(line, toCorner, my) {
+    const opts = { duration: 620, easing: EASE, fill: "both" };
+    const frames = [{ transform: line }, { transform: "none" }];
+    const lead = [{ opacity: 0 }, { offset: 0.45, opacity: 0 }, { opacity: 1 }];
+    const anim = sitenav.animate(toCorner ? frames : frames.reverse(), opts);
+    navLead.forEach((el) => el.animate(toCorner ? lead : [{ opacity: 1 }, { offset: 0.55, opacity: 0 }, { opacity: 0 }], opts));
+    return done(anim, 620).then(() => my === token);
+  }
+
+  /* ---------- views: the home page, research (#research, #p-...), visualizations (#visualizations, #v-...)
+     and software (#software, #s-...) ---------- */
+  const vizVideos = viz ? Array.from(viz.querySelectorAll("video")) : [];
+  const schemeDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const playVideo = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
+  /* Each video's <source>s are listed dark-first, each with a media query.  Browsers read them
+     only once, so the first one that matches now is set as the video's src, and again when the
+     colour scheme changes (keeping the playback position and play state). */
+  function pickVideo(v) {
+    const light = v.dataset.posterLight || (v.dataset.posterLight = v.getAttribute("poster"));
+    v.poster = schemeDark.matches ? v.dataset.posterDark : light;
+    const src = Array.from(v.querySelectorAll("source"))
+      .find((x) => !x.media || window.matchMedia(x.media).matches);
+    if (!src || v.getAttribute("src") === src.getAttribute("src")) return;
+    const t = v.currentTime, playing = v.getAttribute("src") ? !v.paused : false;
+    v.src = src.getAttribute("src");
+    v.addEventListener("loadedmetadata", () => {
+      if (t) v.currentTime = t;
+    }, { once: true });
+    if (playing && body.classList.contains("viz")) playVideo(v);
+  }
+  schemeDark.addEventListener("change", () => { if (body.classList.contains("viz")) vizVideos.forEach((v) => pickVideo(v)); });
+  /* Only videos on screen play, so two 4K videos never decode at once. */
+  const vizIO = "IntersectionObserver" in window && new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting && body.classList.contains("viz")) playVideo(e.target);
+      else e.target.pause();
+    });
+  }, { threshold: 0.35 });
+  const VIEWS = {
+    research: {
+      link: document.getElementById("to-research"),
+      title: TOCS.research.hero.querySelector(".toc-title"),
+      rule: () => contentsRule(TOCS.research),
+      parts: () => [nav, TOCS.research.hero, main],
+      // everything but the title, which arrives as the clicked word
+      fadeIn: () => [...TOCS.research.hero.querySelectorAll(".toc-inner > :not(.toc-title)"), main],
+      shown(hash) {
+        if (hash && hash !== "#research") jump(hash, false);
+        spy();
+        measure();
+      },
+      hidden: () => resetDock(TOCS.research),
+    },
+    viz: TOCS.viz && {
+      link: document.getElementById("to-viz"),
+      title: TOCS.viz.hero.querySelector(".toc-title"),
+      rule: () => contentsRule(TOCS.viz),
+      parts: () => [vizNav, TOCS.viz.hero, viz],
+      fadeIn: () => [...TOCS.viz.hero.querySelectorAll(".toc-inner > :not(.toc-title)"), viz],
+      shown(hash) {
+        if (hash && hash !== "#visualizations") jump(hash, false);
+        spy();
+        measure();
+        vizVideos.forEach((v, i) => {
+          v.preload = i === 0 ? "auto" : "metadata";
+          pickVideo(v);
+          if (vizIO) vizIO.observe(v);
+          else if (i === 0) playVideo(v);
+        });
+      },
+      hidden() {
+        resetDock(TOCS.viz);
+        vizVideos.forEach((v) => {
+          v.pause();
+          if (vizIO) vizIO.unobserve(v);   // re-observing on the next visit fires a fresh callback
+        });
+      },
+    },
+    sw: sw && {
+      link: document.getElementById("to-sw"),
+      title: sw.querySelector(".toc-title"),
+      // the travelling hairline lands on the rule under the first package's name
+      rule: () => ruleAt(sw.querySelector(".sw-head .toc-heading"), "bottom"),
+      parts: () => [sw],
+      fadeIn: () => [sw.querySelector(".toc-byline"), ...Array.from(sw.children).filter((el) => el.tagName !== "HEADER")],
+      shown(hash) {
+        if (hash && hash !== "#software") jump(hash, false);
+      },
+      hidden() {},
+    },
+  };
+  const isViz = (h) => h === "#visualizations" || /^#v-/.test(h);
+  const isSw = (h) => h === "#software" || /^#s-/.test(h);
+  const viewOf = (h) => (isViz(h) && VIEWS.viz ? "viz" : isSw(h) && VIEWS.sw ? "sw" : isResearch(h) ? "research" : null);
+  const current = () => Object.keys(VIEWS).find((k) => body.classList.contains(k)) || null;
+  function show(name, hash) {
+    body.classList.add("away", name);
+    markNav(name);
+    window.scrollTo(0, 0);
+    VIEWS[name].shown(hash);
+  }
+  function hide(name) {
+    body.classList.remove("away", name);
+    VIEWS[name].hidden();
+  }
+  // the new view's text fades in; the byline waits until the title has passed through it
+  function fadeInView(v) {
+    v.fadeIn().forEach((el, i) => fade(el, [{ opacity: 0 }, { opacity: 1 }], el.classList.contains("toc-byline")
+      ? { duration: 380, delay: 560, fill: "backwards" }
+      : { duration: 520, delay: 160 + Math.min(i, 3) * 40, fill: "backwards" }));
+  }
+
+  async function enter(animate, hash) {
+    const name = viewOf(hash);
+    if (!name) return;
+    const my = ++token;
+    const cur = current();
+    if (cur === name) {
+      jump(hash, animate);
+      return;
+    }
+    const v = VIEWS[name];
+    if (!animate || reduce.matches) {
+      stopFly();
+      stopWord();
+      resetRail();
+      resetNav();
+      if (cur) {
+        VIEWS[cur].parts().forEach(clearAnims);
+        body.classList.remove(cur);
+        VIEWS[cur].hidden();
+      }
+      show(name, hash);
+      return;
+    }
+    if (cur) { // research <-> visualizations: the old title shrinks into its header word while the
+      // clicked header word grows into the new title, and the contents' rule moves across
+      stopWord();
+      resetNav();
+      const oldTitle = liftWord(VIEWS[cur].title);
+      const newTitle = liftWord(navLink[name], true);
+      liftRule(VIEWS[cur].rule());
+      await Promise.all(VIEWS[cur].parts().map((el) => done(fade(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }), 200)));
+      if (my !== token) return;
+      VIEWS[cur].parts().forEach(clearAnims);
+      body.classList.remove(cur);
+      VIEWS[cur].hidden();
+      show(name, hash);
+      fadeInView(v);
+      flyTo(v.rule(), my);
+      landWord(oldTitle, navLink[cur], my, { keep: true, color: linkColor() });
+      landWord(newTitle, v.title, my);
+      return;
+    }
+    // from the home page: the clicked word grows into the title, the link line shrinks into the header
+    stopWord();
+    resetNav();
+    const first = rects();
+    body.classList.add("nav-live");
+    const line = onLine();
+    if (line) { // hold the header over the line (without "Home ·" and the clicked word, which is lifted)
+      sitenav.style.transform = line;
+      navLead.forEach((el) => (el.style.opacity = "0"));
+      navLink[name].style.opacity = "0";
+      moreLine.style.visibility = "hidden";
+    } else body.classList.remove("nav-live");
+    liftRule(homeRule());
+    const word = liftWord(v.link);
+    await done(fade(content, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-10px)" }], { duration: 220 }), 220);
+    if (my !== token) return;
+    show(name, hash);
+    clearAnims(content);
+    flipIcons(first);
+    resetRail();
+    growRail();
+    fadeInView(v);
+    flyTo(v.rule(), my);
+    landWord(word, v.title, my);
+    if (!line) {
+      fade(sitenav, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 160, fill: "backwards" });
+      return;
+    }
+    sitenav.style.transform = "";
+    navLead.forEach((el) => (el.style.opacity = ""));
+    navLink[name].style.opacity = "";
+    if (word) navLink[name].animate(HAND_IN, { duration: 620, easing: EASE, fill: "both" });
+    if (await flyNav(line, true, my)) resetNav();
+  }
+
+  async function leave(animate) {
+    const cur = current();
+    if (!cur) return;
+    const my = ++token;
+    const v = VIEWS[cur];
+    if (!animate || reduce.matches) {
+      stopFly();
+      stopWord();
+      resetRail();
+      resetNav();
+      hide(cur);
+      window.scrollTo(0, 0);
+      return;
+    }
+    stopWord();
+    resetNav();
+    const first = rects();
+    const navShown = !!visibleRect(sitenav);
+    liftRule(v.rule());
+    const word = liftWord(v.title);
+    shrinkRail();
+    const parts = navShown ? v.parts() : v.parts().concat(sitenav);
+    await Promise.all(parts.map((el) => done(fade(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }), 200)));
+    if (my !== token) return;
+    if (navShown) body.classList.add("nav-live"); // keep the header up while the home page appears
+    hide(cur);
+    resetRail();
+    parts.forEach(clearAnims);
+    window.scrollTo(0, 0);
+    const line = navShown ? onLine() : null;
+    if (line) {
+      moreLine.style.visibility = "hidden";
+      markNav(null);
+    } else body.classList.remove("nav-live");
+    flipIcons(first);
+    flyTo(homeRule(), my);
+    landWord(word, v.link, my);
+    if (line && word && word.b) navLink[cur].animate(HAND_OUT, { duration: 620, easing: EASE, fill: "both" });
+    fade(content, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+      { duration: 440, delay: 140, fill: "backwards" });
+    if (line && await flyNav(line, false, my)) resetNav();
+  }
+
+  /* ---------- routing ---------- */
+  function openView(hash) {
+    return (e) => {
+      e.preventDefault();
+      history.pushState({ fromHome: true }, "", hash);
+      enter(true, hash);
+    };
+  }
+  document.getElementById("to-research").addEventListener("click", openView("#research"));
+  if (VIEWS.viz) VIEWS.viz.link.addEventListener("click", openView("#visualizations"));
+  if (VIEWS.sw) VIEWS.sw.link.addEventListener("click", openView("#software"));
+  function goHome(e) {
+    e.preventDefault();
+    history.pushState(null, "", location.pathname + location.search);
+    leave(true);
+  }
+  document.querySelectorAll(".home-link").forEach((a) => a.addEventListener("click", goHome));
+  document.querySelectorAll(".toc-home").forEach((a) => a.addEventListener("click", goHome));
+  sitenav.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-view]");
+    if (!a) return;
+    e.preventDefault();
+    if (a.hasAttribute("aria-current")) { // this page: back to its top
+      window.scrollTo({ top: 0, behavior: reduce.matches ? "auto" : "smooth" });
+      return;
+    }
+    if (a.dataset.view === "home") {
+      // undo the step from the home page if that is where we came from (keeps the history tidy)
+      if (history.state && history.state.fromHome) history.back();
+      else goHome(e);
+      return;
+    }
+    const hash = a.getAttribute("href");
+    history.pushState({ fromHome: false }, "", hash);
+    enter(true, hash);
+  });
+  function jumpLink(e) {
+    const a = e.target.closest('a[href^="#p-"], a[href^="#v-"], a[href^="#s-"]');
+    if (!a) return;
+    e.preventDefault();
+    history.replaceState(null, "", a.hash);
+    jump(a.hash, true);
+  }
+  Object.values(TOCS).forEach((t) => {
+    t.side.addEventListener("click", jumpLink);
+    t.hero.addEventListener("click", jumpLink);
+  });
+  // a link in one view's text to a place in the other view (e.g. research -> an animation)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#p-"], a[href^="#v-"], a[href^="#s-"]');
+    if (!a || e.defaultPrevented) return;
+    const name = viewOf(a.hash);
+    if (!name || name === current()) return;
+    e.preventDefault();
+    history.pushState({ fromHome: false }, "", a.hash);
+    enter(true, a.hash);
+  });
+  window.addEventListener("popstate", () => {
+    if (viewOf(location.hash)) enter(true, location.hash);
+    else leave(true);
+  });
+
+  /* ---------- scroll-spy: mark the project (or visualization) in view ---------- */
+  let ticking = false;
+  function spy() {
+    ticking = false;
+    const toc = activeToc();
+    if (!toc) return;
+    const { links, heroLinks, targets } = toc, nav = toc.side;
+    const line = window.innerHeight * 0.3;
+    let cur = -1;
+    targets.forEach((t, i) => {
+      if (t && t.getBoundingClientRect().top <= line) cur = i;
+    });
+    if (cur < 0) cur = 0;
+    // a sub-section counts only while its own top is above the line; otherwise its parent wins
+    [links, heroLinks].forEach((list) => {
+      list.forEach((x) => {
+        x.removeAttribute("aria-current");
+        x.classList.remove("in-path");
+      });
+      const a = list[cur];
+      if (!a) return;
+      a.setAttribute("aria-current", "true");
+      const sub = a.closest("ol ol");
+      if (sub) sub.closest("li").querySelector(":scope > a").classList.add("in-path");
+    });
+    const a = links[cur];
+    const parent = a.closest("ol ol") && a.closest("ol ol").closest("li");
+    if (narrow.matches && nav.scrollWidth > nav.clientWidth + 1) {
+      const target = (parent ? parent.querySelector(":scope > a") : a);
+      nav.scrollTo({ left: Math.max(0, target.offsetLeft - 60), behavior: "smooth" });
+    }
+  }
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(() => { spy(); applyDock(); });
+    }
+  }, { passive: true });
+  window.addEventListener("resize", () => { spy(); measure(); });
+
+  /* ---------- figures ----------
+     Each <figure class="slides"> holds .slide blocks (picture + caption).  The script moves
+     the pictures into one frame of fixed aspect ratio (the widest slide's, kept between
+     ASPECT_MIN and ASPECT_MAX), so flipping never moves the controls or the caption; taller
+     slides are letterboxed inside the frame instead of stretching the column.  Figures are
+     numbered down the page like a paper, and a click opens the full-screen viewer. */
+  const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+  const ASPECT_MIN = 1.0, ASPECT_MAX = 1.6;
+  const allFigs = []; // every slide on the page, in reading order
+
+  document.querySelectorAll("figure.slides").forEach((fig) => {
+    const slides = Array.from(fig.querySelectorAll(":scope > .slide"));
+    if (!slides.length) return;
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    frame.title = "Click to enlarge";
+    const zoom = document.createElement("button");
+    zoom.type = "button";
+    zoom.className = "zoom-btn";
+    zoom.setAttribute("aria-label", "Enlarge figure");
+    // the "+" is drawn in CSS (two bars), so it sits exactly in the middle of the square
+    frame.appendChild(zoom); // a click on it bubbles to the frame, which opens the viewer
+    const caps = document.createElement("div");
+    caps.className = "caps";
+    const items = slides.map((s) => {
+      const it = {
+        pic: s.querySelector("picture"),
+        img: s.querySelector("img"),
+        cap: s.querySelector(".cap"),
+      };
+      it.aspect = (+it.img.getAttribute("width") || 4) / (+it.img.getAttribute("height") || 3);
+      frame.appendChild(it.pic);
+      caps.appendChild(it.cap);
+      s.remove();
+      return it;
+    });
+    const widest = Math.max(...items.map((it) => it.aspect));
+    frame.style.aspectRatio = String(Math.min(ASPECT_MAX, Math.max(ASPECT_MIN, widest)));
+    fig.appendChild(frame);
+
+    // under the frame: a dot per slide; the arrows and the "1 / 3" count appear on hover
+    let count = null, dots = [];
+    if (items.length > 1) {
+      const tools = document.createElement("div");
+      tools.className = "fig-tools";
+      tools.innerHTML =
+        '<span class="fig-nav">' +
+        '<button class="fig-arrow" type="button" aria-label="Previous figure">&lsaquo;</button>' +
+        '<span class="fig-dots"></span>' +
+        '<button class="fig-arrow" type="button" aria-label="Next figure">&rsaquo;</button>' +
+        '<span class="count" aria-hidden="true"></span></span>';
+      fig.appendChild(tools);
+      const [prev, dotRow, next, cnt] = tools.firstChild.children;
+      count = cnt;
+      dots = items.map((_, j) => {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "fig-dot";
+        d.setAttribute("aria-label", `Slide ${j + 1} of ${items.length}`);
+        d.addEventListener("click", () => show(j));
+        dotRow.appendChild(d);
+        return d;
+      });
+      prev.addEventListener("click", () => show(i - 1));
+      next.addEventListener("click", () => show(i + 1));
+    }
+    fig.appendChild(caps);
+    fig.tabIndex = 0;
+    // beside the text only "Figure N · enlarge" shows; the caption itself is read in the viewer
+    const label = document.createElement("button");
+    label.type = "button";
+    label.className = "fig-label";
+    label.addEventListener("click", () => openViewer(items[i].global));
+    fig.insertBefore(label, caps);
+
+    let i = 0;
+    function show(k, animate = true) {
+      i = (k + items.length) % items.length;
+      items.forEach((it, j) => {
+        it.pic.classList.toggle("off", j !== i);
+        it.cap.classList.toggle("off", j !== i);
+        it.pic.setAttribute("aria-hidden", String(j !== i));
+      });
+      if (items[i].global !== undefined) {
+        label.innerHTML = `Figure ${items[i].global + 1}<span class="sep" aria-hidden="true">·</span>enlarge`;
+        label.setAttribute("aria-label", `Enlarge figure ${items[i].global + 1} and read its caption`);
+      }
+      if (count) count.textContent = `${i + 1} / ${items.length}`;
+      dots.forEach((d, j) => (j === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
+      if (animate && !reduce.matches) {
+        items[i].pic.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE });
+      }
+    }
+    items.forEach((it, j) => {
+      it.global = allFigs.length;
+      it.select = () => show(j, false);
+      allFigs.push(it);
+      const b = it.cap.querySelector(".fignum");
+      if (b) b.textContent = `Figure ${it.global + 1}.`;
+    });
+
+    let swiped = false; // a swipe also fires a click; don't open the viewer for it
+    frame.addEventListener("click", () => {
+      if (swiped) { swiped = false; return; }
+      openViewer(items[i].global);
+    });
+    fig.addEventListener("keydown", (e) => {
+      if (e.target !== fig) return;
+      if (e.key === "ArrowLeft") { show(i - 1); e.preventDefault(); }
+      if (e.key === "ArrowRight") { show(i + 1); e.preventDefault(); }
+      if (e.key === "Enter" || e.key === " ") { openViewer(items[i].global); e.preventDefault(); }
+    });
+    let x0 = null;
+    frame.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") x0 = e.clientX; });
+    frame.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); swiped = true; }
+    });
+    show(0, false);
+  });
+
+  /* ---------- collaborators, papers, talks: a row of toggles, one panel open at a time ----------
+     Built from each project's .meta as written in the HTML (without JS the lists simply show in
+     full).  "Related" papers go inside the Papers panel. */
+  // first-author papers stand out in the lists (tools/make_refs.py writes them starting "Mishra, N.")
+  document.querySelectorAll("#article ul.refs > li").forEach((li) => {
+    if (/^\s*Mishra,\s*N\./.test(li.textContent)) {
+      li.classList.add("first-author");
+      li.title = "First-author paper";
+    }
+  });
+  let metaN = 0;
+  document.querySelectorAll("#article .project > .meta, #article .sub > .meta").forEach((meta) => {
+    const groups = [];
+    Array.from(meta.children).forEach((el) => {
+      const heading = el.matches("p.label");
+      const inline = !heading && el.matches("p") && el.querySelector(":scope > .label");
+      if (heading && el.textContent.trim() === "Related" && groups.length) {
+        groups[groups.length - 1].nodes.push(el); // a sub-heading inside Papers
+      } else if (heading) {
+        groups.push({ label: el.textContent.trim(), nodes: [] });
+      } else if (inline) {
+        groups.push({ label: inline.textContent.trim(), nodes: [el] });
+        inline.remove();
+      } else if (groups.length) {
+        groups[groups.length - 1].nodes.push(el);
+      }
+    });
+    if (!groups.length) return;
+    const bar = document.createElement("div");
+    bar.className = "meta-bar";
+    const box = document.createElement("div");
+    box.className = "meta-body";
+    let open = null;
+    const tabs = groups.map((g) => {
+      const panel = document.createElement("div");
+      panel.className = "meta-panel";
+      panel.id = `meta-${++metaN}`;
+      panel.hidden = true;
+      g.nodes.forEach((n) => panel.appendChild(n));
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "meta-toggle";
+      b.setAttribute("aria-expanded", "false");
+      b.setAttribute("aria-controls", panel.id);
+      b.append(g.label);
+      const chev = document.createElement("span");
+      chev.className = "chev";
+      chev.setAttribute("aria-hidden", "true");
+      b.appendChild(chev);
+      bar.appendChild(b);
+      box.appendChild(panel);
+      const t = { b, panel };
+      b.addEventListener("click", () => toggle(t));
+      return t;
+    });
+    meta.replaceChildren(bar, box);
+    meta.classList.add("folded");
+
+    // the box changes height smoothly; the new panel fades in, a closing one fades out
+    let seq = 0;
+    function toggle(t) {
+      const my = ++seq;
+      const prev = open;
+      const h0 = box.offsetHeight;
+      clearAnims(box);
+      tabs.forEach((x) => clearAnims(x.panel));
+      open = prev === t ? null : t;
+      tabs.forEach((x) => {
+        x.b.setAttribute("aria-expanded", String(x === open));
+        x.panel.hidden = x !== open;
+      });
+      const closing = !open && prev;
+      if (closing) prev.panel.hidden = false; // keep it up while it folds away
+      const h1 = open ? box.scrollHeight : 0;
+      const settle = () => {
+        if (my !== seq) return;
+        if (closing) { prev.panel.hidden = true; clearAnims(prev.panel); }
+        box.style.overflow = "";
+        measure();
+      };
+      if (reduce.matches) { settle(); return; }
+      box.style.overflow = "hidden";
+      const anim = box.animate([{ height: h0 + "px" }, { height: h1 + "px" }],
+        { duration: open ? 300 : 240, easing: EASE, fill: "forwards" });
+      if (open) fade(open.panel, [{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }],
+        { duration: 220, delay: prev ? 60 : 90, fill: "backwards" });
+      else fade(prev.panel, [{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" });
+      done(anim, 300).then(() => {
+        if (my !== seq) return;
+        settle();
+        clearAnims(box); // back to its natural height (the same, now that the layout has settled)
+      });
+    }
+  });
+
+  /* ---------- full-screen viewer: every figure on the page, on black ---------- */
+  const viewer = document.createElement("div");
+  viewer.id = "lightbox";
+  viewer.hidden = true;
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", "Figure viewer");
+  viewer.innerHTML =
+    '<button class="lb-min" type="button" aria-label="Close the figure viewer" title="Close"></button>' +
+    '<div class="lb-stage"><img alt="" /></div>' +
+    '<div class="lb-bar">' +
+    '<button class="btn" type="button" data-go="-1" aria-label="Previous figure">&lsaquo; prev</button>' +
+    '<span class="lb-count" aria-live="polite"></span>' +
+    '<button class="btn" type="button" data-go="1" aria-label="Next figure">next &rsaquo;</button>' +
+    "</div>" +
+    '<div class="lb-cap"></div>';
+  document.body.appendChild(viewer);
+  const vStage = viewer.querySelector(".lb-stage");
+  const vImg = viewer.querySelector(".lb-stage img");
+  const vCount = viewer.querySelector(".lb-count");
+  const vCap = viewer.querySelector(".lb-cap");
+  const vClose = viewer.querySelector(".lb-min");
+  let cur = 0, lastFocus = null, vSwiped = false;
+  let zoomed = false, dragged = false;
+
+  /* second zoom level: 2x the fitted size (at most the PNG's own resolution), keeping the
+     clicked point under the cursor; scroll or drag to pan; click or "−" to go back to fit */
+  function zoomIn(cx, cy) {
+    const r = vImg.getBoundingClientRect();
+    if (!r.width) return;
+    const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
+    const w = Math.min(r.width * 2, vImg.naturalWidth || r.width * 2);
+    if (w <= r.width * 1.05) return; // nothing more to show
+    zoomed = true;
+    vStage.classList.add("zoomed");
+    vImg.style.width = w + "px";
+    const r2 = vImg.getBoundingClientRect();
+    vStage.scrollLeft = r2.left - vStage.getBoundingClientRect().left + vStage.scrollLeft + fx * r2.width - (cx - vStage.getBoundingClientRect().left);
+    vStage.scrollTop = r2.top - vStage.getBoundingClientRect().top + vStage.scrollTop + fy * r2.height - (cy - vStage.getBoundingClientRect().top);
+  }
+  function zoomOut() {
+    zoomed = false;
+    vStage.classList.remove("zoomed");
+    vImg.style.width = "";
+    vStage.scrollLeft = vStage.scrollTop = 0;
+  }
+
+  function srcFor(it) {
+    const dark = it.pic.querySelector('source[media*="dark"]');
+    return darkMQ.matches && dark ? dark.getAttribute("srcset") : it.img.getAttribute("src");
+  }
+  function viewShow(k, animate = true) {
+    cur = (k + allFigs.length) % allFigs.length;
+    zoomOut();
+    const it = allFigs[cur];
+    vImg.src = srcFor(it);
+    vImg.alt = it.img.alt;
+    vCap.innerHTML = it.cap.innerHTML;
+    vCap.scrollTop = 0;
+    vCount.textContent = `${cur + 1} / ${allFigs.length}`;
+    if (animate && !reduce.matches) vImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE });
+  }
+  function openViewer(k) {
+    if (!allFigs.length) return;
+    lastFocus = document.activeElement;
+    viewShow(k, false);
+    viewer.hidden = false;
+    document.documentElement.classList.add("lb-open");
+    if (!reduce.matches) viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE });
+    vClose.focus();
+  }
+  function closeViewer() {
+    if (viewer.hidden) return;
+    viewer.hidden = true;
+    zoomOut();
+    document.documentElement.classList.remove("lb-open");
+    allFigs[cur].select(); // leave the page's slideshow on the figure last viewed
+    if (lastFocus) lastFocus.focus();
+  }
+  viewer.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) return viewShow(cur + Number(go.dataset.go));
+    if (vSwiped) { vSwiped = false; return; }
+    if (e.target === vClose) return zoomed ? zoomOut() : closeViewer(); // "−" steps out one level
+    if (e.target === vImg) {
+      if (dragged) { dragged = false; return; }
+      return zoomed ? zoomOut() : zoomIn(e.clientX, e.clientY);
+    }
+    if ((e.target === viewer || e.target === vStage) && !zoomed) closeViewer();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (viewer.hidden) return;
+    if (e.key === "Escape") { closeViewer(); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { viewShow(cur - 1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { viewShow(cur + 1); e.preventDefault(); }
+    else if (e.key === "Tab") {
+      // keep keyboard focus inside the viewer
+      const f = Array.from(viewer.querySelectorAll("button, a[href]"));
+      const k = f.indexOf(document.activeElement);
+      const next = e.shiftKey ? (k <= 0 ? f.length - 1 : k - 1) : (k + 1) % f.length;
+      f[next].focus();
+      e.preventDefault();
+    }
+  });
+  let vx0 = null, drag = null;
+  vStage.addEventListener("pointerdown", (e) => {
+    if (zoomed && e.pointerType === "mouse" && e.button === 0) {
+      drag = { x: e.clientX, y: e.clientY, sl: vStage.scrollLeft, st: vStage.scrollTop };
+      dragged = false;
+      e.preventDefault();
+    } else if (!zoomed && e.pointerType !== "mouse") vx0 = e.clientX;
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { dragged = true; vStage.classList.add("dragging"); }
+    vStage.scrollLeft = drag.sl - dx;
+    vStage.scrollTop = drag.st - dy;
+  });
+  window.addEventListener("pointerup", () => { drag = null; vStage.classList.remove("dragging"); });
+  vStage.addEventListener("pointerup", (e) => {
+    if (vx0 === null) return;
+    const dx = e.clientX - vx0;
+    vx0 = null;
+    if (Math.abs(dx) > 40) { viewShow(cur + (dx < 0 ? 1 : -1)); vSwiped = true; }
+  });
+  darkMQ.addEventListener("change", () => { if (!viewer.hidden) viewShow(cur, false); });
+
+  /* ---------- start in a view when the URL asks for it ---------- */
+  if (viewOf(location.hash)) enter(false, location.hash);
+})();

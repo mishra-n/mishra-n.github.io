@@ -1,0 +1,18 @@
+[
+  {"out": "cubs9-covering-fractions", "src": "cubs9_covering_fractions.pdf"},
+  {"out": "cubs9-columns", "src": "cubs9_absorbers_vs_dRvir.pdf", "width": 2400},
+  {"out": "cubsmq-metallicity", "src": "cubsmq_czmzr.pdf", "width": 2400},
+  {"out": "cubsmq-kmcdf", "src": "cubsmq_kmcdf.pdf", "width": 2400},
+  {"out": "cubs11-summary", "src": "cubs11_J2135_summary.pdf", "width": 2400},
+  {"out": "johnson26-abundances", "src": "johnson26_abundances.pdf"},
+  {"out": "cubs11-abundances", "src": "cubs11_abundances.pdf", "width": 2400},
+  {"out": "dla-mzr-nalpha", "src": "dla7_mzr_nalpha.png", "trim": true, "width": 2400},
+  {"out": "dla-depletion", "src": "dla7_depletion.png", "trim": true, "width": 1600},
+  {"out": "dla-voigt", "src": "dla_voigt.pdf", "width": 2400},
+  {"out": "tng-montage", "src": "tng_montage.pdf", "width": 2400},
+  {"out": "tng-pericenter", "src": "tng_pericenter.pdf"},
+  {"out": "croc-flux-ps", "src": "croc_flux_ps.pdf"},
+  {"out": "croc-zoff", "src": "croc_zoff.pdf"},
+  {"out": "cmblens-primary-bias", "src": "cmblens_primary_bias.pdf", "crop": [0, 0, 0.345, 1], "width": 1500},
+  {"out": "cmblens-foregrounds", "src": "cmblens_foregrounds.pdf"}
+]

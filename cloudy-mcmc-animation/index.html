@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cloudy Models, Hubble Spectra and MCMC</title>
+    <meta name="description" content="How Hubble absorption spectra respond to a Cloudy photoionization model, and how an MCMC recovers the model from a noisy spectrum." />
+    <meta property="og:image" content="cloudy_mcmc_poster.png" />
+    <link rel="icon" type="image/png" href="../favicon.png" sizes="32x32" />
+    <style>
+      /* Latin Modern Roman (GUST Font License), the font of the animation, shared with ../cgm-animation */
+      @font-face { font-family: "Latin Modern Roman"; src: url("../cgm-animation/fonts/lmroman10-regular.otf") format("opentype");
+                   font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: "Latin Modern Roman"; src: url("../cgm-animation/fonts/lmroman10-italic.otf") format("opentype");
+                   font-weight: 400; font-style: italic; font-display: swap; }
+      @font-face { font-family: "Latin Modern Roman"; src: url("../cgm-animation/fonts/lmroman10-bold.otf") format("opentype");
+                   font-weight: 600 700; font-style: normal; font-display: swap; }
+      :root { --bg: #ffffff; --fg: #1f1f1f; --muted: #5a5a5a; --card: #ffffff; --rule: #d9d9d9; --link: #2f5f9e; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #16181c; --fg: #e8e8e8; --muted: #a9a9a9; --card: #000000; --rule: #3a3d44; --link: #8db4ea; }
+      }
+      body { margin: 0; background: var(--bg); color: var(--fg);
+             font: 18px/1.55 "Latin Modern Roman", "Computer Modern Serif", "CMU Serif", Georgia, serif; }
+      main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 40px; }
+      h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 4px; }
+      .byline { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+      figure { margin: 0; }
+      .frame { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 6px; }
+      video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--card); }
+      figcaption { margin-top: 12px; font-size: 0.98rem; }
+      a { color: var(--link); }
+      .dl { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>From a photoionization model to a Hubble spectrum, and back</h1>
+      <p class="byline"><a href="../">Nishant Mishra</a>, Department of Astronomy, University of Michigan</p>
+      <figure>
+        <div class="frame">
+          <video poster="cloudy_mcmc_poster.png" width="3840" height="2160"
+                 autoplay muted loop playsinline controls preload="auto"
+                 aria-label="Animation: a quasar's light passes through a model gas cloud on its way to Hubble. Nine absorption lines from the cloud change as its density, size, oxygen abundance and carbon abundance vary, and a cartoon of the cloud changes with them. A Markov chain then fits a mock spectrum; its samples fill a corner plot and turn into credible contours, first for one cloud and then for two.">
+            <!-- dark mode gets the dark copies; small screens get the 1080p ones -->
+            <source src="cloudy_mcmc_1080p_dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark) and (max-width: 1200px)" />
+            <source src="cloudy_mcmc_dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)" />
+            <source src="cloudy_mcmc_1080p.mp4" type="video/mp4" media="(max-width: 1200px)" />
+            <source src="cloudy_mcmc.mp4" type="video/mp4" />
+            <a href="cloudy_mcmc.mp4">Download the animation (MP4)</a>
+          </video>
+        </div>
+        <figcaption>
+          A photoionized gas cloud, modelled with Cloudy under the Khaire &amp; Srianand UV background, sets the
+          column densities of H&nbsp;I, O&nbsp;II&ndash;IV and C&nbsp;II&ndash;IV. These columns give Voigt profiles for
+          nine transitions, which are blurred by Hubble&rsquo;s spectrographs and given flux-dependent noise. First, a
+          single model moves through gas density log(<i>n</i><sub>H</sub>/cm<sup>&minus;3</sup>), cloud size
+          log(<i>L</i>/kpc), oxygen abundance [O/H] and carbon abundance [C/H], and the predicted spectra and the cartoon
+          cloud change with it. Then a Metropolis&ndash;Hastings chain fits a mock spectrum made from known values. Each
+          sample&rsquo;s model is drawn over the data, the samples fill in a corner plot, and they become 68% and 95%
+          credible contours around the true values. Finally, a second cloud at +55&nbsp;km/s joins the spectrum, and a
+          joint eight-parameter fit recovers both clouds.
+        </figcaption>
+      </figure>
+      <p class="dl"><a href="cloudy_mcmc.mp4" download>Download the 4K video (MP4)</a>
+        &middot; <a href="cloudy_mcmc_dark.mp4" download>dark version</a></p>
+    </main>
+    <script>
+      // dark poster, and the matching copy when the colour scheme changes (browsers pick <source> once)
+      (function () {
+        var v = document.querySelector("video"), dark = matchMedia("(prefers-color-scheme: dark)");
+        function pick() {
+          v.poster = dark.matches ? "cloudy_mcmc_poster_dark.png" : "cloudy_mcmc_poster.png";
+          var s = Array.prototype.find.call(v.querySelectorAll("source"), function (x) {
+            return !x.media || matchMedia(x.media).matches;
+          });
+          if (!s || v.currentSrc.indexOf(s.getAttribute("src")) >= 0) return;
+          var t = v.currentTime;
+          v.src = s.getAttribute("src");
+          v.addEventListener("loadedmetadata", function () { v.currentTime = t; v.play(); }, { once: true });
+        }
+        pick();
+        dark.addEventListener("change", pick);
+      })();
+    </script>
+  </body>
+</html>
