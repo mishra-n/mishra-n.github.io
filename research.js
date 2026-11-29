@@ -1,14 +1,18 @@
-/* Research view: home <-> research transition, project scroll-spy, figure slideshows.
-   No libraries.  The research view is on whenever the URL hash is #research or #p-...,
-   the visualizations view for #visualizations or #v-..., the software view for #software or #s-... */
+/* The site's views: home <-> research / visualizations / software / CV transitions, scroll-spy,
+   figure slideshows.  No libraries.
+   Each view has its own address (/research/, /visualizations/, /software/, /cv/; sections as
+   /research/#p-..., /visualizations/#v-..., /software/#s-..., /cv/#c-...).  tools/make_pages.py
+   writes one page per address in which only that view is real content; the other views ride
+   along as <template data-view="..."> and are mounted the first time they are opened, so each
+   address is indexed with its own content.  Inside, views are keyed by the old hashes
+   (#research, #p-..., #visualizations, ...); old links like /#research move to the new address. */
 (function () {
   "use strict";
 
   const body = document.body;
   const content = document.getElementById("content");
-  const nav = document.getElementById("projects");
-  const main = document.getElementById("article");
-  if (!content || !nav || !main) return;
+  if (!content) return;
+  const $ = (id) => document.getElementById(id);
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = window.matchMedia("(max-width: 860px)");
@@ -137,9 +141,6 @@
      view the sidebar is hidden; once it scrolls away the entries shrink into the sidebar.
      The research view (#projects -> #toc-hero) and the visualizations view (#viz-nav ->
      #viz-hero) each get one; only the open view's is ever measured or moved. */
-  const viz = document.getElementById("viz");
-  const vizNav = document.getElementById("viz-nav");
-  const sw = document.getElementById("sw");      // short page: no contents block or sidebar
   function makeToc(view, side, article, title, heroId) {
     const hero = document.createElement("header");
     hero.id = heroId;
@@ -169,8 +170,7 @@
       lastE: -1,
     };
   }
-  const TOCS = { research: makeToc("research", nav, main, "Research", "toc-hero") };
-  if (viz && vizNav) TOCS.viz = makeToc("viz", vizNav, viz, "Visualizations", "viz-hero");
+  const TOCS = {}; // filled by setupView() for the views that have a contents block
   const activeToc = () => Object.values(TOCS).find((t) => body.classList.contains(t.view)) || null;
 
   /* The move is tied to the scroll position, not to a timer: progress e goes 0 -> 1 over the
@@ -226,10 +226,15 @@
     const q = Math.min(1, Math.max(0, (e - 0.38) / 0.24));
     const f = q * q * (3 - 2 * q);
     t.geo.pairs.forEach(({ h, s, hx, hy, sx, sy, k }) => {
-      const dx = sx - hx, dy = sy - (hy - y);
-      h.style.transform = e > 0 ? `translate(${(dx * e).toFixed(1)}px, ${(dy * e).toFixed(1)}px) scale(${(1 + (1 / k - 1) * e).toFixed(4)})` : "";
+      const dx = sx - hx;
+      const nat = hy - y; // where the entry would be on screen without the move
+      // its height on screen: a blend toward its sidebar slot that never rises above the slot, so
+      // every entry (and the "Contents" rule) glides down and left into place, never up toward the
+      // site header; once the page has scrolled past the slot the entry simply waits there
+      const yy = Math.max(sy, nat + (sy - nat) * e);
+      h.style.transform = e > 0 ? `translate(${(dx * e).toFixed(1)}px, ${(yy - nat).toFixed(1)}px) scale(${(1 + (1 / k - 1) * e).toFixed(4)})` : "";
       h.style.opacity = String(1 - f);
-      s.style.transform = e < 1 ? `translate(${(-dx * (1 - e)).toFixed(1)}px, ${(-dy * (1 - e)).toFixed(1)}px) scale(${(k + (1 - k) * e).toFixed(4)})` : "";
+      s.style.transform = e < 1 ? `translate(${(-dx * (1 - e)).toFixed(1)}px, ${(yy - sy).toFixed(1)}px) scale(${(k + (1 - k) * e).toFixed(4)})` : "";
       s.style.opacity = String(f);
     });
     t.heroOnly.forEach((el) => (el.style.opacity = String(1 - e)));
@@ -248,7 +253,7 @@
 
   /* ---------- scrolling ---------- */
   function jump(hash, smooth) {
-    if (!hash || hash === "#research" || hash === "#visualizations" || hash === "#software") {
+    if (!hash || ROOT_KEYS.includes(hash)) {
       window.scrollTo(0, 0);
       return;
     }
@@ -386,7 +391,7 @@
 
   /* ---------- views: the home page, research (#research, #p-...), visualizations (#visualizations, #v-...)
      and software (#software, #s-...) ---------- */
-  const vizVideos = viz ? Array.from(viz.querySelectorAll("video")) : [];
+  let vizVideos = []; // set when the visualizations view is set up
   const schemeDark = window.matchMedia("(prefers-color-scheme: dark)");
   const playVideo = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
   /* Each video's <source>s are listed dark-first, each with a media query.  Browsers read them
@@ -413,70 +418,136 @@
       else e.target.pause();
     });
   }, { threshold: 0.35 });
-  const VIEWS = {
-    research: {
-      link: document.getElementById("to-research"),
-      title: TOCS.research.hero.querySelector(".toc-title"),
-      rule: () => contentsRule(TOCS.research),
-      parts: () => [nav, TOCS.research.hero, main],
-      // everything but the title, which arrives as the clicked word
-      fadeIn: () => [...TOCS.research.hero.querySelectorAll(".toc-inner > :not(.toc-title)"), main],
-      shown(hash) {
-        if (hash && hash !== "#research") jump(hash, false);
-        spy();
-        measure();
-      },
-      hidden: () => resetDock(TOCS.research),
-    },
-    viz: TOCS.viz && {
-      link: document.getElementById("to-viz"),
-      title: TOCS.viz.hero.querySelector(".toc-title"),
-      rule: () => contentsRule(TOCS.viz),
-      parts: () => [vizNav, TOCS.viz.hero, viz],
-      fadeIn: () => [...TOCS.viz.hero.querySelectorAll(".toc-inner > :not(.toc-title)"), viz],
-      shown(hash) {
-        if (hash && hash !== "#visualizations") jump(hash, false);
-        spy();
-        measure();
-        vizVideos.forEach((v, i) => {
-          v.preload = i === 0 ? "auto" : "metadata";
-          pickVideo(v);
-          if (vizIO) vizIO.observe(v);
-          else if (i === 0) playVideo(v);
-        });
-      },
-      hidden() {
-        resetDock(TOCS.viz);
-        vizVideos.forEach((v) => {
-          v.pause();
-          if (vizIO) vizIO.unobserve(v);   // re-observing on the next visit fires a fresh callback
-        });
-      },
-    },
-    sw: sw && {
-      link: document.getElementById("to-sw"),
-      title: sw.querySelector(".toc-title"),
-      // the travelling hairline lands on the rule under the first package's name
-      rule: () => ruleAt(sw.querySelector(".sw-head .toc-heading"), "bottom"),
-      parts: () => [sw],
-      fadeIn: () => [sw.querySelector(".toc-byline"), ...Array.from(sw.children).filter((el) => el.tagName !== "HEADER")],
-      shown(hash) {
-        if (hash && hash !== "#software") jump(hash, false);
-      },
-      hidden() {},
-    },
-  };
+  /* addresses: each view's own path, and its key inside this script */
+  const ROUTE = { research: "/research/", viz: "/visualizations/", sw: "/software/", cv: "/cv/" };
+  const ROOT = { research: "#research", viz: "#visualizations", sw: "#software", cv: "#cv" };
+  const ROOT_KEYS = Object.values(ROOT);
+  const VIEW_EL = { research: "article", viz: "viz", sw: "sw", cv: "cv" }; // each view's main element
+  // the browser-tab title of each address (the same titles tools/make_pages.py writes into the pages)
+  const TITLE = { home: "Nishant Mishra | Astronomy, University of Michigan", research: "Research | Nishant Mishra",
+    viz: "Visualizations | Nishant Mishra", sw: "Software | Nishant Mishra", cv: "CV | Nishant Mishra" };
   const isViz = (h) => h === "#visualizations" || /^#v-/.test(h);
   const isSw = (h) => h === "#software" || /^#s-/.test(h);
-  const viewOf = (h) => (isViz(h) && VIEWS.viz ? "viz" : isSw(h) && VIEWS.sw ? "sw" : isResearch(h) ? "research" : null);
+  const isCv = (h) => h === "#cv" || /^#c-/.test(h);
+  const viewOfKey = (h) => (!h ? null : isViz(h) ? "viz" : isSw(h) ? "sw" : isCv(h) ? "cv" : isResearch(h) ? "research" : null);
+  const VIEWS = {}; // filled by setupView() as each view is mounted
+  // a view can be opened here if it is on this page, as content or as a template
+  const available = (name) => !!name && !!(VIEWS[name] || $(VIEW_EL[name]) || document.querySelector(`template[data-view="${name}"]`));
+  const viewOf = (h) => { const n = viewOfKey(h); return available(n) ? n : null; };
+  const urlFor = (key) => { const n = viewOfKey(key); return n ? ROUTE[n] + (key === ROOT[n] ? "" : key) : "/"; };
+  function routeFromLocation() {
+    const path = location.pathname.replace(/index\.html$/, "");
+    const h = location.hash;
+    const n = Object.keys(ROUTE).find((k) => path.endsWith(ROUTE[k]));
+    if (n) return h && viewOfKey(h) === n ? h : ROOT[n];
+    if (h && viewOfKey(h)) { // an old link (/#research, /#p-dla): move to the real address
+      history.replaceState(history.state, "", urlFor(h));
+      return h;
+    }
+    return null;
+  }
+
+  /* mounting: a view that came as a template is put in place the first time it is opened, and
+     every view is set up once (contents block, figures, toggles, paper marks, videos) */
+  const ready = {};
+  function mountView(name) {
+    const t = document.querySelector(`template[data-view="${name}"]`);
+    if (t) t.replaceWith(t.content.cloneNode(true));
+    if (!ready[name]) {
+      ready[name] = true;
+      setupView(name);
+    }
+  }
+  function watchToc(t) {
+    t.side.addEventListener("click", jumpLink);
+    t.hero.addEventListener("click", jumpLink);
+  }
+  function tocView(t, link, rootKey, extra) {
+    return Object.assign({
+      link,
+      title: t.hero.querySelector(".toc-title"),
+      rule: () => contentsRule(t),
+      parts: () => [t.side, t.hero, t.article],
+      // everything but the title, which arrives as the clicked word
+      fadeIn: () => [...t.hero.querySelectorAll(".toc-inner > :not(.toc-title)"), t.article],
+      shown(hash) {
+        if (hash && hash !== rootKey) jump(hash, false);
+        spy();
+        measure();
+      },
+      hidden: () => resetDock(t),
+    }, extra || {});
+  }
+  function setupView(name) {
+    if (name === "research") {
+      const nav = $("projects"), main = $("article");
+      if (!nav || !main) return;
+      const t = TOCS.research = makeToc("research", nav, main, "Research", "toc-hero");
+      watchToc(t);
+      initFigures(main);
+      initRefs(main);
+      initMeta(main);
+      VIEWS.research = tocView(t, $("to-research"), "#research");
+    } else if (name === "viz") {
+      const side = $("viz-nav"), viz = $("viz");
+      if (!side || !viz) return;
+      const t = TOCS.viz = makeToc("viz", side, viz, "Visualizations", "viz-hero");
+      watchToc(t);
+      vizVideos = Array.from(viz.querySelectorAll("video"));
+      const base = tocView(t, $("to-viz"), "#visualizations");
+      VIEWS.viz = Object.assign(base, {
+        shown(hash) {
+          if (hash && hash !== "#visualizations") jump(hash, false);
+          spy();
+          measure();
+          vizVideos.forEach((v, i) => {
+            v.preload = i === 0 ? "auto" : "metadata";
+            pickVideo(v);
+            if (vizIO) vizIO.observe(v);
+            else if (i === 0) playVideo(v);
+          });
+        },
+        hidden() {
+          resetDock(t);
+          vizVideos.forEach((v) => {
+            v.pause();
+            if (vizIO) vizIO.unobserve(v); // re-observing on the next visit fires a fresh callback
+          });
+        },
+      });
+    } else if (name === "sw") {
+      const sw = $("sw");
+      if (!sw) return;
+      VIEWS.sw = { // short page: no contents block or sidebar
+        link: $("to-sw"),
+        title: sw.querySelector(".toc-title"),
+        // the travelling hairline lands on the rule under the first package's name
+        rule: () => ruleAt(sw.querySelector(".sw-head .toc-heading"), "bottom"),
+        parts: () => [sw],
+        fadeIn: () => [sw.querySelector(".toc-byline"), ...Array.from(sw.children).filter((el) => el.tagName !== "HEADER")],
+        shown(hash) {
+          if (hash && hash !== "#software") jump(hash, false);
+        },
+        hidden() {},
+      };
+    } else if (name === "cv") {
+      const side = $("cv-nav"), cv = $("cv");
+      if (!side || !cv) return;
+      const t = TOCS.cv = makeToc("cv", side, cv, "CV", "cv-hero");
+      watchToc(t);
+      VIEWS.cv = tocView(t, $("to-cv"), "#cv");
+    }
+  }
   const current = () => Object.keys(VIEWS).find((k) => body.classList.contains(k)) || null;
   function show(name, hash) {
+    document.title = TITLE[name] || document.title;
     body.classList.add("away", name);
     markNav(name);
     window.scrollTo(0, 0);
     VIEWS[name].shown(hash);
   }
   function hide(name) {
+    document.title = TITLE.home;
     body.classList.remove("away", name);
     VIEWS[name].hidden();
   }
@@ -490,6 +561,8 @@
   async function enter(animate, hash) {
     const name = viewOf(hash);
     if (!name) return;
+    mountView(name);
+    if (!VIEWS[name]) return;
     const my = ++token;
     const cur = current();
     if (cur === name) {
@@ -611,20 +684,23 @@
   function openView(hash) {
     return (e) => {
       e.preventDefault();
-      history.pushState({ fromHome: true }, "", hash);
+      history.pushState({ fromHome: true }, "", urlFor(hash));
       enter(true, hash);
     };
   }
-  document.getElementById("to-research").addEventListener("click", openView("#research"));
-  if (VIEWS.viz) VIEWS.viz.link.addEventListener("click", openView("#visualizations"));
-  if (VIEWS.sw) VIEWS.sw.link.addEventListener("click", openView("#software"));
+  [["to-research", "#research"], ["to-viz", "#visualizations"], ["to-sw", "#software"], ["to-cv", "#cv"]].forEach(([id, key]) => {
+    const a = $(id);
+    if (a && available(viewOfKey(key))) a.addEventListener("click", openView(key));
+  });
   function goHome(e) {
     e.preventDefault();
-    history.pushState(null, "", location.pathname + location.search);
+    history.pushState(null, "", "/");
     leave(true);
   }
-  document.querySelectorAll(".home-link").forEach((a) => a.addEventListener("click", goHome));
-  document.querySelectorAll(".toc-home").forEach((a) => a.addEventListener("click", goHome));
+  // home links live in views that may be mounted later, so listen on the document
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".home-link, .toc-home")) goHome(e);
+  });
   sitenav.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-view]");
     if (!a) return;
@@ -639,33 +715,31 @@
       else goHome(e);
       return;
     }
-    const hash = a.getAttribute("href");
-    history.pushState({ fromHome: false }, "", hash);
-    enter(true, hash);
+    const key = ROOT[a.dataset.view];
+    if (!available(a.dataset.view)) { location.href = a.href; return; }
+    history.pushState({ fromHome: false }, "", urlFor(key));
+    enter(true, key);
   });
   function jumpLink(e) {
-    const a = e.target.closest('a[href^="#p-"], a[href^="#v-"], a[href^="#s-"]');
+    const a = e.target.closest('a[href^="#p-"], a[href^="#v-"], a[href^="#s-"], a[href^="#c-"]');
     if (!a) return;
     e.preventDefault();
-    history.replaceState(null, "", a.hash);
+    history.replaceState(null, "", urlFor(a.hash));
     jump(a.hash, true);
   }
-  Object.values(TOCS).forEach((t) => {
-    t.side.addEventListener("click", jumpLink);
-    t.hero.addEventListener("click", jumpLink);
-  });
   // a link in one view's text to a place in the other view (e.g. research -> an animation)
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#p-"], a[href^="#v-"], a[href^="#s-"]');
-    if (!a || e.defaultPrevented) return;
+    const a = e.target.closest('a[href*="#p-"], a[href*="#v-"], a[href*="#s-"], a[href*="#c-"]');
+    if (!a || e.defaultPrevented || a.origin !== location.origin) return;
     const name = viewOf(a.hash);
     if (!name || name === current()) return;
     e.preventDefault();
-    history.pushState({ fromHome: false }, "", a.hash);
+    history.pushState({ fromHome: false }, "", urlFor(a.hash));
     enter(true, a.hash);
   });
   window.addEventListener("popstate", () => {
-    if (viewOf(location.hash)) enter(true, location.hash);
+    const key = routeFromLocation();
+    if (key && viewOf(key)) enter(true, key);
     else leave(true);
   });
 
@@ -719,7 +793,8 @@
   const ASPECT_MIN = 1.0, ASPECT_MAX = 1.6;
   const allFigs = []; // every slide on the page, in reading order
 
-  document.querySelectorAll("figure.slides").forEach((fig) => {
+  function initFigures(root) {
+  root.querySelectorAll("figure.slides").forEach((fig) => {
     const slides = Array.from(fig.querySelectorAll(":scope > .slide"));
     if (!slides.length) return;
     const frame = document.createElement("div");
@@ -831,19 +906,23 @@
     });
     show(0, false);
   });
+  }
 
   /* ---------- collaborators, papers, talks: a row of toggles, one panel open at a time ----------
      Built from each project's .meta as written in the HTML (without JS the lists simply show in
      full).  "Related" papers go inside the Papers panel. */
   // first-author papers stand out in the lists (tools/make_refs.py writes them starting "Mishra, N.")
-  document.querySelectorAll("#article ul.refs > li").forEach((li) => {
+  function initRefs(root) {
+  root.querySelectorAll("ul.refs > li").forEach((li) => {
     if (/^\s*Mishra,\s*N\./.test(li.textContent)) {
       li.classList.add("first-author");
       li.title = "First-author paper";
     }
   });
+  }
   let metaN = 0;
-  document.querySelectorAll("#article .project > .meta, #article .sub > .meta").forEach((meta) => {
+  function initMeta(root) {
+  root.querySelectorAll(".project > .meta, .sub > .meta").forEach((meta) => {
     const groups = [];
     Array.from(meta.children).forEach((el) => {
       const heading = el.matches("p.label");
@@ -926,6 +1005,7 @@
       });
     }
   });
+  }
 
   /* ---------- full-screen viewer: every figure on the page, on black ---------- */
   const viewer = document.createElement("div");
@@ -1055,6 +1135,9 @@
   });
   darkMQ.addEventListener("change", () => { if (!viewer.hidden) viewShow(cur, false); });
 
-  /* ---------- start in a view when the URL asks for it ---------- */
-  if (viewOf(location.hash)) enter(false, location.hash);
+  /* ---------- start: set up the views that are content on this page, then open the one the
+     address asks for (a page's own view, or an old /#... link on the home page) ---------- */
+  Object.keys(VIEW_EL).forEach((n) => { if ($(VIEW_EL[n])) mountView(n); });
+  const startKey = routeFromLocation();
+  if (startKey && viewOf(startKey)) enter(false, startKey);
 })();

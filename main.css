@@ -8,6 +8,11 @@
   src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2") format("woff2"); }
 @font-face { font-family: "CMU Serif"; font-style: italic; font-weight: 700; font-display: swap;
   src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-italic.woff2") format("woff2"); }
+/* Computer Modern Typewriter (LaTeX's \texttt), for software names in running text */
+@font-face { font-family: "CMU Typewriter Text"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-typewriter-text-500-roman.woff2") format("woff2"); }
+@font-face { font-family: "CMU Typewriter Text"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-typewriter-text-500-italic.woff2") format("woff2"); }
 
 :root {
     --ink: #000;
@@ -94,7 +99,7 @@ p { margin: 0 0 .8rem; }
     justify-content: center;
     gap: 0.75em 1em; /* row, column */
     width: calc(100% - 32px);   /* 16px gutters on phones */
-    max-width: calc(6 * 1.2em + 5 * 1em);
+    max-width: calc(5 * 1.2em + 4 * 1em);
     border-top: .6px solid var(--rule);
 }
 
@@ -162,9 +167,9 @@ p { margin: 0 0 .8rem; }
 
 /* home page: the research view is hidden until it is opened (without JS it
    simply follows the intro) */
-html.js body:not(.research) #projects, html.js body:not(.viz) #viz-nav,
+html.js body:not(.research) #projects, html.js body:not(.viz) #viz-nav, html.js body:not(.cv) #cv-nav,
 html.js body:not(.research) #article { display: none; }
-html:not(.js) #projects, html:not(.js) #viz-nav { display: none; }
+html:not(.js) #projects, html:not(.js) #viz-nav , html:not(.js) #cv-nav{ display: none; }
 
 /* body.away: any view other than the home page (research or visualizations) */
 body.away { display: block; }
@@ -247,7 +252,7 @@ body.away .icons .rail-dot {
 }
 
 /* ---------- project list (left) ---------- */
-#projects, #viz-nav {
+#projects, #viz-nav , #cv-nav{
     position: fixed;
     top: 0;
     bottom: 0;
@@ -525,12 +530,12 @@ ul.refs { list-style: none; padding: 0; margin: 0; }
 /* ---------- narrow screens: list becomes a bar, icons go to the bottom ---------- */
 @media (max-width: 860px) {
     body.away { display: flex; flex-direction: column; }
-    body.viz #viz , body.sw #sw{ order: 2; margin: 0; padding: .5rem 16px 2rem; }
+    body.viz #viz , body.cv #cv, body.sw #sw{ order: 2; margin: 0; padding: .5rem 16px 2rem; }
     body.away #sitenav, body.nav-live #sitenav { top: .7rem; left: 16px; }
     body.away:not(.nav-live) #sitenav { position: absolute; }   /* scrolls away; the bar takes over */
-    body.research #projects, body.viz #viz-nav { padding-top: .45rem; }
+    body.research #projects, body.viz #viz-nav , body.cv #cv-nav{ padding-top: .45rem; }
     .viz-item figcaption { text-align: left; }
-    body.research #projects, body.viz #viz-nav {
+    body.research #projects, body.viz #viz-nav , body.cv #cv-nav{
         position: fixed;
         top: 0;
         left: 0;
@@ -546,13 +551,13 @@ ul.refs { list-style: none; padding: 0; margin: 0; }
         background: var(--paper);
         border-bottom: .6px solid var(--rule);
     }
-    #projects .home-link span, #viz-nav .home-link span, #projects .nav-title, #viz-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #projects .nav-list ol, #viz-nav .nav-list ol { display: none; }
+    #projects .home-link span, #viz-nav .home-link span, #cv-nav .home-link span, #projects .nav-title, #viz-nav .nav-title, #cv-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #cv-nav .nav-part, #projects .nav-list ol, #viz-nav .nav-list ol , #cv-nav .nav-list ol{ display: none; }
     .avatar-small { width: 2rem; height: 2rem; }
-    #projects .nav-list, #viz-nav .nav-list { display: flex; gap: .9rem; }
-    #projects .nav-list a, #viz-nav .nav-list a { padding: .2rem 0 .2rem 1.1em; }
-    #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a { padding-left: 0; }
-    body.research #toc-hero, body.viz #viz-hero { order: 1; margin-right: 0; min-height: 92vh; padding: 2.5rem 16px; }
-    #toc-hero .toc-lists, #viz-hero .toc-lists { font-size: 1.05rem; }
+    #projects .nav-list, #viz-nav .nav-list , #cv-nav .nav-list{ display: flex; gap: .9rem; }
+    #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{ padding: .2rem 0 .2rem 1.1em; }
+    #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a , #cv-nav .nav-unnumbered a{ padding-left: 0; }
+    body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{ order: 1; margin-right: 0; min-height: 92vh; padding: 2.5rem 16px; }
+    #toc-hero .toc-lists, #viz-hero .toc-lists , #cv-hero .toc-lists{ font-size: 1.05rem; }
     .toc-title { font-size: 2.1rem; }
     .toc-heading { font-size: 1.15rem; }
     body.research #article { order: 2; margin: 0; padding: .5rem 16px 2rem; }
@@ -566,7 +571,7 @@ ul.refs { list-style: none; padding: 0; margin: 0; }
         gap: .7em 1em;
         margin: 0 auto 2rem;
         padding: 1rem 16px 0;
-        max-width: calc(6 * 1.2em + 5 * 1em + 32px);
+        max-width: calc(5 * 1.2em + 4 * 1em + 32px);
         border-top: .6px solid var(--rule);
     }
     body.away .icons .rail-line, body.away .icons .rail-dot { display: none; }
@@ -661,18 +666,18 @@ body.away #sitenav, body.nav-live #sitenav {
 #sitenav a[aria-current] { color: var(--ink); cursor: default; }
 #sitenav a[aria-current]:hover { text-decoration: none; }
 #sitenav .sep { margin: 0 .6em; color: var(--ink-3); }
-body.research #projects, body.viz #viz-nav { padding-top: 3.6rem; }   /* room for the header */
+body.research #projects, body.viz #viz-nav , body.cv #cv-nav{ padding-top: 3.6rem; }   /* room for the header */
 
 /* ---------- visualizations view ---------- */
-html.js body:not(.viz) #viz , html.js body:not(.sw) #sw{ display: none; }
-#viz , #sw{ margin: 0 var(--rail-r); padding: 4.5rem 2rem 4rem; }
-#viz > * , #sw > *{ max-width: 60rem; margin-left: auto; margin-right: auto; }
-#viz .toc-byline , #sw .toc-byline{ margin-bottom: 3rem; }
+html.js body:not(.viz) #viz , html.js body:not(.cv) #cv, html.js body:not(.sw) #sw{ display: none; }
+#viz , #cv, #sw{ margin: 0 var(--rail-r); padding: 4.5rem 2rem 4rem; }
+#viz > * , #cv > *, #sw > *{ max-width: 60rem; margin-left: auto; margin-right: auto; }
+#viz .toc-byline , #cv .toc-byline, #sw .toc-byline{ margin-bottom: 3rem; }
 /* with the script, the title and contents sit in a block above (#viz-hero, built by research.js)
    and the list docks in a sidebar (#viz-nav), as in the research view */
-html.js #viz .viz-head { display: none; }
+html.js #viz .viz-head , html.js #cv .viz-head{ display: none; }
 @media (min-width: 861px) {
-    html.js body.viz #viz { margin: 0 var(--rail-r) 0 var(--rail-l); padding: 1.5rem 2.2rem 5rem; }
+    html.js body.viz #viz , html.js body.cv #cv{ margin: 0 var(--rail-r) 0 var(--rail-l); padding: 1.5rem 2.2rem 5rem; }
 }
 .viz-item { margin-bottom: 3rem; }
 .viz-item figure { margin: 1rem 0 0; }
@@ -685,8 +690,8 @@ html.js #viz .viz-head { display: none; }
 /* ---------- title block: large table of contents at the top of the research view ----------
    Built by research.js from the sidebar's lists.  Until it scrolls away the sidebar is hidden;
    then the entries shrink into the sidebar (body.toc-docked). */
-#toc-hero, #viz-hero { display: none; }
-body.research #toc-hero, body.viz #viz-hero {
+#toc-hero, #viz-hero , #cv-hero{ display: none; }
+body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{
     display: flex;
     align-items: center;
     justify-content: center;
@@ -707,31 +712,31 @@ body.research #toc-hero, body.viz #viz-hero {
     padding-bottom: .35rem;
     border-bottom: .6px solid var(--rule);
 }
-#toc-hero .toc-lists, #viz-hero .toc-lists { font-size: 1.38rem; line-height: 1.35; }
-#toc-hero .nav-part, #viz-hero .nav-part { font-size: .8em; margin: 1.1rem 0 .3rem; }
-#toc-hero .nav-list a, #viz-hero .nav-list a { padding: .28rem 0 .28rem 1.9em; }
-#toc-hero .nav-list ol a, #viz-hero .nav-list ol a { padding-left: 2.1em; }
-#toc-hero .nav-unnumbered a, #viz-hero .nav-unnumbered a { padding-left: 0; }
-#toc-hero .nav-unnumbered, #viz-hero .nav-unnumbered { margin-top: .9rem; }
+#toc-hero .toc-lists, #viz-hero .toc-lists , #cv-hero .toc-lists{ font-size: 1.38rem; line-height: 1.35; }
+#toc-hero .nav-part, #viz-hero .nav-part , #cv-hero .nav-part{ font-size: .8em; margin: 1.1rem 0 .3rem; }
+#toc-hero .nav-list a, #viz-hero .nav-list a , #cv-hero .nav-list a{ padding: .28rem 0 .28rem 1.9em; }
+#toc-hero .nav-list ol a, #viz-hero .nav-list ol a , #cv-hero .nav-list ol a{ padding-left: 2.1em; }
+#toc-hero .nav-unnumbered a, #viz-hero .nav-unnumbered a , #cv-hero .nav-unnumbered a{ padding-left: 0; }
+#toc-hero .nav-unnumbered, #viz-hero .nav-unnumbered , #cv-hero .nav-unnumbered{ margin-top: .9rem; }
 /* The move from the contents to the sidebar follows the scroll: research.js sets transform and
    opacity on these elements every frame (see applyDock).  Only the list that is fully shown takes
    clicks. */
-#toc-hero .toc-heading, #viz-hero .toc-heading, #toc-hero .nav-part, #viz-hero .nav-part, #toc-hero .nav-list a, #viz-hero .nav-list a,
-#projects .nav-title, #viz-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #projects .nav-list a, #viz-nav .nav-list a {
+#toc-hero .toc-heading, #viz-hero .toc-heading, #cv-hero .toc-heading, #toc-hero .nav-part, #viz-hero .nav-part, #cv-hero .nav-part, #toc-hero .nav-list a, #viz-hero .nav-list a, #cv-hero .nav-list a,
+#projects .nav-title, #viz-nav .nav-title, #cv-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #cv-nav .nav-part, #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{
     transform-origin: 0 0;
     will-change: transform, opacity;
 }
-html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav { pointer-events: none; }
+html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav , html.js body.cv:not(.toc-docked) #cv-nav{ pointer-events: none; }
 @media (min-width: 861px) {   /* until the script runs: sidebar entries hidden at the top */
-    html.js body.research:not(.toc-docked) #projects .nav-title, html.js body.viz:not(.toc-docked) #viz-nav .nav-title,
-    html.js body.research:not(.toc-docked) #projects .nav-part, html.js body.viz:not(.toc-docked) #viz-nav .nav-part,
-    html.js body.research:not(.toc-docked) #projects .nav-list a, html.js body.viz:not(.toc-docked) #viz-nav .nav-list a,
-    html.js body.research:not(.toc-docked) #projects .home-link, html.js body.viz:not(.toc-docked) #viz-nav .home-link { opacity: 0; }
+    html.js body.research:not(.toc-docked) #projects .nav-title, html.js body.viz:not(.toc-docked) #viz-nav .nav-title, html.js body.cv:not(.toc-docked) #cv-nav .nav-title,
+    html.js body.research:not(.toc-docked) #projects .nav-part, html.js body.viz:not(.toc-docked) #viz-nav .nav-part, html.js body.cv:not(.toc-docked) #cv-nav .nav-part,
+    html.js body.research:not(.toc-docked) #projects .nav-list a, html.js body.viz:not(.toc-docked) #viz-nav .nav-list a, html.js body.cv:not(.toc-docked) #cv-nav .nav-list a,
+    html.js body.research:not(.toc-docked) #projects .home-link, html.js body.viz:not(.toc-docked) #viz-nav .home-link , html.js body.cv:not(.toc-docked) #cv-nav .home-link{ opacity: 0; }
 }
 @media (max-width: 860px) {   /* phones: the bar sits above the screen until it slides in */
-    html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav { transform: translateY(-100%); }
+    html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav , html.js body.cv:not(.toc-docked) #cv-nav{ transform: translateY(-100%); }
 }
-body.toc-docked #toc-hero .toc-lists, body.toc-docked #viz-hero .toc-lists, body.toc-docked #toc-hero .toc-home, body.toc-docked #viz-hero .toc-home { pointer-events: none; }
+body.toc-docked #toc-hero .toc-lists, body.toc-docked #viz-hero .toc-lists, body.toc-docked #cv-hero .toc-lists, body.toc-docked #toc-hero .toc-home, body.toc-docked #viz-hero .toc-home , body.toc-docked #cv-hero .toc-home{ pointer-events: none; }
 
 /* "+" and "−" drawn as bars, centered exactly in their squares (text glyphs sit off-center) */
 .zoom-btn, #lightbox .lb-min { font-size: 0; }
@@ -780,7 +785,7 @@ body.toc-docked #toc-hero .toc-lists, body.toc-docked #viz-hero .toc-lists, body
 
 /* ---------- first-author papers: a dot in the margin, the title in bold italic ---------- */
 .refs li { position: relative; }
-.refs li:not(.first-author) { color: var(--ink-2); }
+#article .refs li:not(.first-author) { color: var(--ink-2); }
 .refs li.first-author { color: var(--ink); }
 .refs li.first-author > i:first-of-type { font-weight: 700; }
 .refs li.first-author::before {
@@ -792,4 +797,78 @@ body.toc-docked #toc-hero .toc-lists, body.toc-docked #viz-hero .toc-lists, body
     height: .36em;
     border-radius: 50%;
     background: var(--link);
+}
+
+/* software names in running text, set like \texttt{} in an AASTeX paper (headings keep the serif) */
+.pkg { font-family: "CMU Typewriter Text", "Latin Modern Mono", ui-monospace, Menlo, monospace; font-size: 1em; letter-spacing: 0; hyphens: none; -webkit-hyphens: none; }
+
+/* ---------- CV view (/cv/, written by tools/make_cv.py from the LaTeX CV) ---------- */
+.cv-top { text-align: center; margin: 0 0 .7rem; }
+/* the PDF: a framed button like the site's others (ink fill on hover) */
+.cv-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: .55em;
+    padding: .45rem 1.2rem .5rem;
+    font-size: 1.08rem;
+    font-variant: small-caps;
+    letter-spacing: .06em;
+    color: var(--ink);
+    border: .6px solid var(--ink);
+}
+.cv-pdf i { font-size: .95em; }
+.cv-pdf:hover, .cv-pdf:focus-visible { background: var(--ink); color: var(--paper); text-decoration: none; }
+.cv-meta { text-align: center; margin: 0 0 2.2rem; color: var(--ink-2); font-size: .9rem; }
+.cv-meta .sep { margin: 0 .6em; color: var(--ink-3); }
+/* set like the PDF (resume.cls): uppercase bold section heads over a full-width hairline, the
+   content indented under them, bold subheads, everything in the ink colour and one size */
+#cv > * { max-width: 48rem; }
+.cv-sec { margin-top: 1.9rem; scroll-margin-top: .5rem; font-size: .93rem; line-height: 1.42; }
+.cv-h {
+    font-size: 1.04rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin: 0 0 .65rem;
+    padding-bottom: .22rem;
+    border-bottom: .6px solid var(--rule);
+}
+.cv-sec > :not(.cv-h) { margin-left: 1.5em; }
+.cv-sub { font-size: 1em; font-weight: 700; margin: .95rem 0 .35rem; }
+.cv-entry { margin: 0 0 .75rem; }
+.cv-place { font-weight: 700; }
+.cv-row { display: flex; align-items: baseline; gap: 1.2rem; }
+.cv-what { flex: 1 1 auto; min-width: 0; }
+.cv-date { flex: 0 0 auto; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.cv-note { font-style: italic; }
+.cv-note i { font-style: italic; }
+ul.cv-list { list-style: none; margin: 0; padding: 0 0 0 1em; }
+ul.cv-list > li { position: relative; margin: 0 0 .22rem; }
+/* talks and other undated entries get the PDF's centred-dot bullet */
+ul.cv-list > li:not(:has(.cv-date))::before { content: "·"; position: absolute; left: -1em; font-weight: 700; }
+ul.cv-list:has(.cv-date) { padding-left: 0; }
+.cv-refs { font-size: 1em; line-height: inherit; }
+.cv-refs .refs li { margin-bottom: .5rem; }
+/* countdown numbers, newest first, as in the PDF */
+.cv-numbered .refs li { counter-increment: pub -1; padding-left: 2.4em; text-indent: 0; }
+.cv-numbered .refs li::before { content: counter(pub) "."; position: absolute; left: 0; width: 1.8em; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+    .cv-row { flex-direction: column; gap: 0; }
+    .cv-date { margin-left: 0; }
+}
+
+/* a paper band behind the site header in the views (wide screens; on phones the header scrolls
+   away), so the text scrolls under the header instead of through it */
+@media (min-width: 861px) {
+    body.away::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3rem;
+        background: linear-gradient(to bottom, var(--paper) 70%, transparent);
+        z-index: 5;
+        pointer-events: none;
+    }
 }

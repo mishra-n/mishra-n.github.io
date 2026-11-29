@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# the page source (tools/site.html) and build scripts are not pages
+Disallow: /tools/
+
+Sitemap: https://mishra-n.github.io/sitemap.xml

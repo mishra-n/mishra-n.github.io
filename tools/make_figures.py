@@ -208,10 +208,10 @@ def main(names):
 
 
 def sync_html():
-    """Rewrite width/height on every <img src="figures/X.png"> in index.html to the PNG's
+    """Rewrite width/height on every <img src="figures/X.png"> in tools/site.html to the PNG's
     real size, so the page reserves the right space and knows each figure's aspect ratio."""
     import re
-    path = os.path.join(REPO, "index.html")
+    path = os.path.join(HERE, "site.html")   # the page source; tools/make_pages.py builds the pages from it
     html = open(path, encoding="utf-8").read()
 
     def fix(m):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill the reference lists in index.html from the CV's publications.bib.
+"""Fill the reference lists in tools/site.html (the page source) from the CV's publications.bib.
 
     python3 tools/make_refs.py            # BIB defaults to ../../CV/publications.bib
 
@@ -98,9 +98,9 @@ def tex_html(s):
         s = s.replace("{" + k + "}", v).replace(k, v)
     # O\,\textup{\textsc{vi}}  and  \ion{O}{6}
     s = re.sub(r"\\,?\s*\\textup\{\\textsc\{(\w+)\}\}",
-               lambda m: '&thinsp;<span class="num">' + m.group(1).upper() + "</span>", s)
+               lambda m: '&#8239;<span class="num">' + m.group(1).upper() + "</span>", s)
     s = re.sub(r"\\ion\{(\w+)\}\{(\w+)\}",
-               lambda m: m.group(1) + '&thinsp;<span class="num">' + IONS.get(m.group(2).lower(), m.group(2)) + "</span>", s)
+               lambda m: m.group(1) + '&#8239;<span class="num">' + IONS.get(m.group(2).lower(), m.group(2)) + "</span>", s)
     parts = re.split(r"(\$[^$]*\$)", s)
     out = []
     for p in parts:
@@ -193,7 +193,7 @@ def entry_html(key, e):
 
 def main():
     bib = read_bib(BIB)
-    path = os.path.join(REPO, "index.html")
+    path = os.path.join(HERE, "site.html")   # the page source; tools/make_pages.py builds the pages from it
     page = open(path, encoding="utf-8").read()
 
     def fill(m):

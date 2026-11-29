@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Build the site's pages from tools/site.html.
+
+    python3 tools/make_pages.py           # usually run through tools/build_site.py
+
+Writes one page per address, so search engines see each view as its own page:
+
+    index.html                  home
+    research/index.html         /research/
+    visualizations/index.html   /visualizations/
+    software/index.html         /software/   (next to the logo SVGs)
+    cv/index.html               /cv/
+
+In each page only that view is real content.  The other views are wrapped in
+<template data-view="..."> (inert, not rendered or indexed); research.js mounts one the first
+time it is opened, so moving between views keeps the animated transitions.  Each page gets its
+own <title>, description, canonical address and Open Graph tags; the home page also gets JSON-LD
+(Person + WebSite).  Relative links get a ../ prefix in the pages one folder down.
+Also writes sitemap.xml and robots.txt.
+"""
+import datetime
+import html
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+SITE_SRC = os.path.join(HERE, "site.html")
+BASE = "https://mishra-n.github.io"
+VIEWS = ("research", "viz", "sw", "cv")
+
+PAGES = [
+    dict(view=None, path="/", out="index.html",
+         title="Nishant Mishra | Astronomy, University of Michigan",
+         description="Nishant Mishra is a Ph.D. student in the Department of Astronomy at the University of Michigan, "
+                     "working with Sean Johnson on the circumgalactic medium and its effect on galaxy formation and evolution."),
+    dict(view="research", path="/research/", out="research/index.html",
+         title="Research | Nishant Mishra",
+         description="Research by Nishant Mishra: gas and metals around dwarf galaxies, dwarf galaxy quenching in TNG50, "
+                     "the Lyman-α forest and reionization, and foregrounds in CMB lensing."),
+    dict(view="viz", path="/visualizations/", out="visualizations/index.html",
+         title="Visualizations | Nishant Mishra",
+         description="Animations by Nishant Mishra: a quasar's light crossing the gas around twenty galaxies, and fitting "
+                     "Cloudy photoionization models to Hubble spectra with an MCMC."),
+    dict(view="sw", path="/software/", out="software/index.html",
+         title="Software | Nishant Mishra",
+         description="tahr and markhor, Python packages by Nishant Mishra: Voigt-profile fitting of quasar absorption lines "
+                     "with Cloudy photoionization models, and a pipeline for dwarf galaxies in MUSE quasar fields."),
+    dict(view="cv", path="/cv/", out="cv/index.html",
+         title="CV | Nishant Mishra",
+         description="CV of Nishant Mishra: education, publications, talks, observing, awards, teaching and service. "
+                     "A PDF version is linked on the page."),
+]
+
+PERSON = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Person",
+            "@id": BASE + "/#person",
+            "name": "Nishant Mishra",
+            "url": BASE + "/",
+            "image": BASE + "/image.jpg",
+            "jobTitle": "Ph.D. student in astronomy",
+            "affiliation": {"@type": "Organization", "name": "Department of Astronomy, University of Michigan",
+                            "url": "https://lsa.umich.edu/astro"},
+            "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of California, Berkeley"},
+            "knowsAbout": ["circumgalactic medium", "dwarf galaxies", "quasar absorption lines",
+                           "galaxy evolution", "observational cosmology"],
+            "sameAs": [
+                "https://orcid.org/0000-0002-9141-9792",
+                "https://scholar.google.com/citations?user=917q2tIAAAAJ",
+                "https://arxiv.org/a/mishra_n_2.html",
+                "https://github.com/mishra-n",
+                "https://www.linkedin.com/in/nishant-mishra-astro/",
+                "https://inspirehep.net/authors/1988848",
+                "https://bsky.app/profile/mishra-n.github.io",
+                "https://lsa.umich.edu/astro/people/graduate-students/mishran.html",
+            ],
+        },
+        {"@type": "WebSite", "@id": BASE + "/#website", "name": "Nishant Mishra", "url": BASE + "/",
+         "publisher": {"@id": BASE + "/#person"}},
+    ],
+}
+
+SITEMAP_EXTRA = ["/cgm-animation/", "/cloudy-mcmc-animation/", "/CV_2026.pdf"]
+ABS = ("http:", "https:", "//", "/", "#", "mailto:", "tel:", "data:", "javascript:")
+
+
+def head_tags(page):
+    url = BASE + page["path"]
+    t, d = html.escape(page["title"], quote=True), html.escape(page["description"], quote=True)
+    tags = [
+        f'<meta name="description" content="{d}" />',
+        f'<link rel="canonical" href="{url}" />',
+        '<meta property="og:type" content="website" />',
+        '<meta property="og:site_name" content="Nishant Mishra" />',
+        f'<meta property="og:title" content="{t}" />',
+        f'<meta property="og:description" content="{d}" />',
+        f'<meta property="og:url" content="{url}" />',
+        f'<meta property="og:image" content="{BASE}/image.jpg" />',
+        '<meta name="twitter:card" content="summary" />',
+    ]
+    if page["view"] is None:
+        tags.append('<script type="application/ld+json">' + json.dumps(PERSON, ensure_ascii=False) + "</script>")
+    return "\n    ".join(tags)
+
+
+def prefix_relative(doc, prefix):
+    """add `prefix` to relative URLs in src/href/srcset/poster/data-poster-dark attributes."""
+    def fix(m):
+        attr, val = m.group(1), m.group(2)
+        if val.startswith(ABS) or not val:
+            return m.group(0)
+        if attr == "srcset":
+            val = ", ".join(prefix + v.strip() if not v.strip().startswith(ABS) else v.strip() for v in val.split(","))
+        else:
+            val = prefix + val
+        return f'{attr}="{val}"'
+    return re.sub(r'\b(src|href|srcset|poster|data-poster-dark)="([^"]*)"', fix, doc)
+
+
+def build_page(src, page):
+    doc = src
+    doc = re.sub(r"\n[ \t]*<!-- SOURCE of the site:.*?-->", "", doc, count=1, flags=re.S)
+    doc = doc.replace('    <meta name="robots" content="noindex" />\n', "", 1)
+    doc = doc.replace("<!-- HEAD:BEGIN --><!-- HEAD:END -->", head_tags(page), 1)
+    doc = re.sub(r"<title>.*?</title>", f"<title>{html.escape(page['title'])}</title>", doc, count=1)
+    for v in VIEWS:
+        pat = re.compile(rf"[ \t]*<!-- VIEW:{v}:BEGIN -->\n?(.*?)[ \t]*<!-- VIEW:{v}:END -->", re.S)
+        if not pat.search(doc):
+            sys.exit(f"view markers for {v} not found in tools/site.html")
+        if v == page["view"]:
+            doc = pat.sub(lambda m: m.group(1), doc, count=1)
+        else:
+            doc = pat.sub(lambda m: f'    <template data-view="{v}">\n{m.group(1)}    </template>\n', doc, count=1)
+    depth = page["out"].count("/")
+    if depth:
+        doc = prefix_relative(doc, "../" * depth)
+    return doc
+
+
+def main():
+    src = open(SITE_SRC, encoding="utf-8").read()
+    for page in PAGES:
+        out = os.path.join(REPO, page["out"])
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, "w", encoding="utf-8").write(build_page(src, page))
+        print(f"  {page['out']:28s} {page['title']}")
+    today = datetime.date.today().isoformat()
+    urls = [p["path"] for p in PAGES] + SITEMAP_EXTRA
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"  <url><loc>{BASE}{u}</loc><lastmod>{today}</lastmod></url>" for u in urls]
+    sm.append("</urlset>")
+    open(os.path.join(REPO, "sitemap.xml"), "w").write("\n".join(sm) + "\n")
+    open(os.path.join(REPO, "robots.txt"), "w").write(
+        "User-agent: *\nAllow: /\n# the page source (tools/site.html) and build scripts are not pages\nDisallow: /tools/\n\n"
+        f"Sitemap: {BASE}/sitemap.xml\n")
+    print(f"  sitemap.xml ({len(urls)} addresses), robots.txt")
+
+
+if __name__ == "__main__":
+    main()

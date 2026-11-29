@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- SOURCE of the site: tools/make_pages.py builds index.html, research/, visualizations/, software/ and cv/
+         from this file (edit here, then run python3 tools/build_site.py). -->
+    <meta name="robots" content="noindex" />
+    <!-- HEAD:BEGIN --><!-- HEAD:END -->
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Define title -->
+    <title>Nishant Mishra</title>
+
+    <!-- Include favicon. Use, e.g., https://favicon.io/ -->
+    <link rel="icon" type="image/png" href="favicon.png" sizes="32x32" />
+
+    <!-- Include style sheets -->
+    <!-- LaTeX-article look (Computer Modern), matching cgm-tools.github.io -->
+    <link rel="stylesheet" href="main.css?v=20261129z" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="research.js?v=20261129z" defer></script>
+
+    <!-- Load FontAwesome (for icons) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+      crossorigin="anonymous"
+    />
+
+    <!-- Load Academicons (for more icons) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css"
+      integrity="sha512-IW0nhlW5MgNydsXJO40En2EoCkTTjZhI3yuODrZIc8cQ4h1XcF53PsqDHa09NqnkXuIe0Oiyyj171BqZFwISBw=="
+      crossorigin="anonymous"
+    />
+  </head>
+
+  <body>
+    <section id="content">
+      <!-- Avatar image -->
+      <img src="image.jpg" alt="Nishant Mishra" class="avatar" />
+
+      <!-- Text -->
+      <h1>Nishant Mishra</h1>
+      <p>
+        I am a Ph.D. student in the <a href="https://lsa.umich.edu/astro" target="_blank" rel="noopener">Department of Astronomy at the University of Michigan</a>, working with <a href="https://lsa.umich.edu/astro/people/core-faculty/seanjoh.html" target="_blank" rel="noopener">Professor Sean Johnson</a>. I'm primarily interested in extragalactic astrophysics and observational cosmology.
+      </p>
+      <p>
+        My current research is focused on the circumgalactic medium and its effect on galaxy formation and evolution. Please feel free to get in touch!
+      </p>
+      <p class="more">
+        <a href="/research/" id="to-research">Research</a><span class="sep" aria-hidden="true">·</span><a href="/visualizations/" id="to-viz">Visualizations</a><span class="sep" aria-hidden="true">·</span><a href="/software/" id="to-sw">Software</a><span class="sep" aria-hidden="true">·</span><a href="/cv/" id="to-cv">CV</a>
+      </p>
+    </section>
+
+    <!-- Icons: a centred row on the home page, a column on the right in the research view -->
+      <!-- Nine icons: five per row (contact and profiles, then publications). -->
+      <ul class="icons">
+        <li>
+          <a href="mailto:mishran@umich.edu" aria-label="Email" data-tip="Email"><i class="fas fa-envelope"></i></a>
+        </li>
+        <li>
+          <a href="https://lsa.umich.edu/astro/people/graduate-students/mishran.html" aria-label="Institutional website" data-tip="Institutional website"><i class="fas fa-university"></i></a>
+        </li>
+        <li>
+          <a href="https://github.com/mishra-n" aria-label="GitHub" data-tip="GitHub"><i class="fab fa-github"></i></a>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/in/nishant-mishra-astro/" aria-label="LinkedIn" data-tip="LinkedIn"><i class="fab fa-linkedin"></i></a>
+        </li>
+        <li>
+          <a href="https://arxiv.org/a/mishra_n_2.html" aria-label="arXiv" data-tip="arXiv"><i class="ai ai-arxiv"></i></a>
+        </li>
+        <li>
+          <a href="https://scixplorer.org/search?q=orcid%3A0000-0002-9141-9792&sort=date+desc&sort=bibcode+desc&p=1" aria-label="NASA SciX" data-tip="NASA SciX"><i class="icon-scix"></i></a>
+        </li>
+        <li>
+          <a href="https://scholar.google.com/citations?user=917q2tIAAAAJ&hl=en" aria-label="Google Scholar" data-tip="Google Scholar"><i class="ai ai-google-scholar"></i></a>
+        </li>
+        <li>
+          <a href="https://inspirehep.net/authors/1988848" aria-label="INSPIRE" data-tip="INSPIRE"><i class="ai ai-inspire"></i></a>
+        </li>
+        <li>
+          <a href="https://orcid.org/0000-0002-9141-9792" aria-label="ORCID" data-tip="ORCID"><i class="ai ai-orcid"></i></a>
+        </li>
+        <!-- Semantic Scholar (hidden for now; uncomment to restore)
+        <li>
+          <a href="https://www.semanticscholar.org/author/Nishant-Mishra/2237424287" aria-label="Semantic Scholar" data-tip="Semantic Scholar"><i class="ai ai-semantic-scholar"></i></a>
+        </li>
+        -->
+      </ul>
+
+    <!-- Site header: shown in the research and visualizations views; flies in from the home page's link line -->
+    <nav id="sitenav" aria-label="Site"><a href="/" data-view="home">Home</a><span class="sep" aria-hidden="true">·</span><a href="/research/" data-view="research">Research</a><span class="sep" aria-hidden="true">·</span><a href="/visualizations/" data-view="viz">Visualizations</a><span class="sep" aria-hidden="true">·</span><a href="/software/" data-view="sw">Software</a><span class="sep" aria-hidden="true">·</span><a href="/cv/" data-view="cv">CV</a></nav>
+
+    <!-- VIEW:research:BEGIN -->
+    <!-- ===================== Research view ===================== -->
+    <!-- Left column: project list.  Shown with the research view (#research or #p-...). -->
+    <nav id="projects" aria-label="Projects">
+      <a class="home-link" href="/" id="to-home">
+        <img src="image.jpg" alt="" class="avatar-small" />
+        <span>Nishant Mishra</span>
+      </a>
+      <h2 class="nav-title">Projects</h2>
+      <p class="nav-part">Current work</p>
+      <ol class="nav-list">
+        <li><a href="#p-dwarfs-survey"><span class="no">1</span>Where dwarfs keep their metals</a></li>
+        <li><a href="#p-dwarfs-single"><span class="no">2</span>Physical conditions of photoionized gas in dwarfs</a></li>
+        <li><a href="#p-dwarfs-metals"><span class="no">3</span>The metallicity distribution of cool gas</a></li>
+        <li><a href="#p-dla"><span class="no">4</span>Dense, dusty, and diverse: Neutral gas at the disk-halo interface of dwarfs</a></li>
+        <li><a href="#p-quenching"><span class="no">5</span>Dwarf galaxy quenching in TNG50</a></li>
+      </ol>
+      <p class="nav-part">Earlier work</p>
+      <ol class="nav-list" start="6">
+        <li><a href="#p-lya"><span class="no">6</span>The Lyman-α forest and reionization</a></li>
+        <li><a href="#p-cmb"><span class="no">7</span>Foregrounds in CMB lensing</a></li>
+      </ol>
+      <ol class="nav-list nav-unnumbered">
+        <li><a href="#p-other">Other collaborations</a></li>
+      </ol>
+    </nav>
+
+    <main id="article" aria-label="Research">
+
+      <h2 class="part">Current work</h2>
+
+      <!-- ===== 1. Dwarf galaxy CGM ===== -->
+      <section class="project" id="p-dwarfs">
+        <h2 class="nonum theme">Gas and metals around dwarf galaxies</h2>
+        <p class="lede">
+          The circumgalactic medium (CGM) supplies the gas for star formation and stores the gas and metals driven
+          out by feedback. In my thesis with <a href="https://www.sdjohnson.org/">Sean Johnson</a>, I study the CGM
+          of dwarf galaxies, whose shallow potential wells make it especially sensitive to feedback, in absorption
+          against background quasars (see <a href="cgm-animation/">this animation</a> of a quasar sightline crossing
+          the CGM of twenty galaxies).
+        </p>
+
+        <div class="sub" id="p-dwarfs-survey">
+          <h3>Where do dwarf galaxies keep their metals?</h3>
+          <div class="row">
+            <div class="prose">
+              <p>
+                In the dwarf-galaxy sample of the Cosmic Ultraviolet Baryon Survey (CUBS), which pairs HST/COS spectra of
+                15 UV-bright quasars at <i>z</i>&nbsp;≈&nbsp;1 with deep galaxy redshift surveys, we showed that cool
+                metal-bearing gas is rare around star-forming dwarfs, but highly ionized O&#8239;<span class="num">VI</span> is
+                common out to and beyond the virial radius. This warm gas likely holds a large share of the metals these
+                galaxies have produced, and simulated dwarfs tend to fall short of the O&#8239;<span class="num">VI</span> we observe.
+              </p>
+            </div>
+            <figure class="slides">
+              <div class="slide">
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/cubs9-covering-fractions-dark.png" />
+                  <img src="figures/cubs9-covering-fractions.png" width="2000" height="1483" loading="lazy"
+                       alt="Four panels of covering fraction versus projected distance over virial radius, for H I and O VI at two column-density thresholds." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 1.</b> The fraction of sightlines with H&#8239;<span class="num">I</span>
+                  (left) and O&#8239;<span class="num">VI</span> (right) absorption around dwarf galaxies, against projected
+                  distance in units of the virial radius, for strong (top) and weaker (bottom) absorbers.<span class="cap-more"> The dashed line is the
+                  cosmic mean (Danforth et al. 2016). O&#8239;<span class="num">VI</span> is common inside the virial radius and
+                  is still found beyond it.</span> From <b>Mishra</b> et al. (2024).</p>
+              </div>
+              <div class="slide" hidden>
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/cubs9-columns-dark.png" />
+                  <img src="figures/cubs9-columns.png" width="2400" height="2400" loading="lazy"
+                       alt="Six panels of column density versus projected distance for H I, O VI, C II, Si II, C III and Si III." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 2.</b> Column densities of six ions around dwarf galaxies against
+                  normalized projected distance.<span class="cap-more"> Filled points are detections and open points with arrows are upper limits:
+                  absorption from low ions such as C&#8239;<span class="num">II</span> and Si&#8239;<span class="num">II</span>
+                  is rare.</span> From <b>Mishra</b> et al. (2024).</p>
+              </div>
+            </figure>
+          </div>
+          <div class="meta">
+            <p><span class="label">Collaborators</span>
+              <a href="https://www.sdjohnson.org/">Sean Johnson</a>, <a href="https://carnegiescience.edu/bio/dr-gwen-rudie">Gwen Rudie</a>, <a href="https://astrophysics.uchicago.edu/people/profile/hsiao-wen-chen/">Hsiao-Wen Chen</a>, <a href="https://home.strw.leidenuniv.nl/~schaye/">Joop Schaye</a>, <a href="https://ciera.northwestern.edu/directory/claude-andre-faucher-giguere/">Claude-André Faucher-Giguère</a>, <a href="https://www.astro.umd.edu/people/erin-tavormina-boettcher">Erin Boettcher</a>, <a href="https://mandychen-astro.github.io/">Mandy Chen</a>, <a href="https://scixplorer.org/search?q=author%3A%22Li%2C%20Jennifer%20I-Hsiu%22">Jennifer Li</a>, <a href="http://www.zhuoqiliu.com/">Zhuoqi Liu</a>, <a href="https://quzhijie.github.io/">Zhijie Qu</a></p>
+            <p class="label">Papers</p>
+            <ul class="refs" data-keys="2024ApJ...976..149M">
+              <li><b>Mishra, N.</b>, Johnson, S.&nbsp;D., Rudie, G.&nbsp;C., et&nbsp;al. 2024, <i>The Cosmic Ultraviolet Baryon Survey (CUBS). IX. The enriched circumgalactic and intergalactic medium around star-forming field dwarf galaxies traced by O&#8239;<span class="num">VI</span> absorption</i>, ApJ, 976, 149.
+              <a href="https://scixplorer.org/abs/2024ApJ...976..149M/abstract">SciX</a> · <a href="https://arxiv.org/abs/2408.11151">arXiv</a></li>
+            </ul>
+            <p class="label">Related</p>
+            <ul class="refs" data-keys="2026arXiv260515275P">
+              <li>Piacitelli, D.&nbsp;R., Brooks, A.&nbsp;M., Sanchez, N.&nbsp;N., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>The Simulated Oxygen Shortage (SOS): Mapping the missing O&#8239;<span class="num">VI</span> in simulated dwarf galaxies to subgrid physics</i>, ApJ, submitted.
+              <a href="https://scixplorer.org/abs/2026arXiv260515275P/abstract">SciX</a> · <a href="https://arxiv.org/abs/2605.15275">arXiv</a></li>
+            </ul>
+            <p><span class="label">Talk</span>
+            <i>Cosmic Ecosystems</i>, Perimeter Institute, July 2025:
+            <a href="https://pdf.pirsa.org/files/25070058.pdf">slides</a> · <a href="https://pirsa.org/25070058">video</a></p>
+          </div>
+        </div>
+
+        <div class="sub" id="p-dwarfs-single">
+          <h3>Physical conditions of photoionized gas in dwarfs</h3>
+          <div class="row">
+            <div class="prose">
+              <p>
+                The CGM is multiphase, so we separate the phases by comparing the observed absorption with photoionization
+                models (see <a href="/visualizations/#v-cloudy">this animation</a>), and the abundances of each phase tell us which stars
+                enriched it. Around an isolated
+                dwarf at <i>z</i>&nbsp;=&nbsp;0.57, we found that the cool CGM is strongly nitrogen-poor compared with
+                H&#8239;<span class="num">II</span> regions, suggesting that supernova ejecta escaped without mixing with the ISM,
+                and beyond the virial radius of another dwarf, that cool gas with ISM-like abundances coexists with a hotter
+                phase traced by O&#8239;<span class="num">VI</span>.
+              </p>
+            </div>
+            <figure class="slides">
+              <div class="slide">
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/johnson26-abundances-dark.png" />
+                  <img src="figures/johnson26-abundances.png" width="2000" height="1321" loading="lazy"
+                       alt="Nitrogen-to-oxygen ratio versus oxygen abundance, with the dwarf galaxy's circumgalactic gas well below the H II region sequence." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 4.</b> Nitrogen-to-oxygen ratio against oxygen abundance.<span class="cap-more"> The cool gas
+                  around the isolated dwarf (violet) holds far less nitrogen than the interstellar gas of galaxies with the same
+                  oxygen abundance (black points and grey band).</span> From Johnson, <b>Mishra</b> et al. (2026).</p>
+              </div>
+              <div class="slide" hidden>
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/cubs11-summary-dark.png" />
+                  <img src="figures/cubs11-summary.png" width="2400" height="2029" loading="lazy"
+                       alt="Summary of a dwarf galaxy at z = 0.57: image cutouts in six bands, its spectral energy distribution, a map of galaxies around the quasar sightline, its emission lines and its star-formation rate." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 5.</b> The log&nbsp;<i>M</i><sub>⋆</sub>/M<sub>⊙</sub>&nbsp;≈&nbsp;8.4
+                  dwarf at <i>z</i>&nbsp;=&nbsp;0.57 probed beyond its virial radius: Magellan and HST imaging (top), its
+                  SED fit to the photometry and MUSE spectrum and the galaxies around the quasar sightline (middle), and
+                  its MUSE emission lines and star-formation rate relative to the star-forming main sequence (bottom).
+                  From <b>Mishra</b> et al. (2026, submitted).</p>
+              </div>
+              <div class="slide" hidden>
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/cubs11-abundances-dark.png" />
+                  <img src="figures/cubs11-abundances.png" width="2400" height="3256" loading="lazy"
+                       alt="Carbon and nitrogen relative to alpha elements for circumgalactic gas around dwarfs and for H II regions." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 6.</b> Carbon (top) and nitrogen (bottom) relative to the α elements in
+                  the cool gas around dwarf galaxies (large symbols; this work in blue), compared with H&#8239;<span class="num">II</span>
+                  regions in dwarf (light red) and more massive galaxies (light blue). From <b>Mishra</b> et al. (2026, submitted).</p>
+              </div>
+            </figure>
+          </div>
+          <div class="meta">
+            <p><span class="label">Collaborators</span>
+              <a href="https://www.sdjohnson.org/">Sean Johnson</a>, <a href="https://carnegiescience.edu/bio/dr-gwen-rudie">Gwen Rudie</a>, <a href="https://astrophysics.uchicago.edu/people/profile/hsiao-wen-chen/">Hsiao-Wen Chen</a>, <a href="https://www.iucaa.in/en/16-english?start=32">Sowgat Muzahid</a>, <a href="https://ciera.northwestern.edu/directory/claude-andre-faucher-giguere/">Claude-André Faucher-Giguère</a>, <a href="https://www.sternjon.sites.tau.ac.il/">Jonathan Stern</a>, <a href="https://mandychen-astro.github.io/">Mandy Chen</a>, <a href="https://scixplorer.org/search?q=author%3A%22Dutta%2C%20Sayak%22">Sayak Dutta</a>, <a href="https://suyashk12.github.io/">Suyash Kumar</a>, <a href="https://scixplorer.org/search?q=author%3A%22Li%2C%20Jennifer%20I-Hsiu%22">Jennifer Li</a>, <a href="http://www.zhuoqiliu.com/">Zhuoqi Liu</a>, <a href="https://quzhijie.github.io/">Zhijie Qu</a></p>
+            <p class="label">Papers</p>
+            <ul class="refs" data-keys="2026ApJ...996L..30J Mishra_2026_CUBSXI">
+              <li>Johnson, S.&nbsp;D., <b>Mishra, N.</b>, Muzahid, S., et&nbsp;al. 2026, <i>MUSEQuBES: Physical conditions, origins, and multielement abundances of the circumgalactic medium of an isolated, star-forming dwarf galaxy at <i>z</i>&nbsp;=&nbsp;0.57</i>, ApJL, 996, L30.
+              <a href="https://scixplorer.org/abs/2026ApJ...996L..30J/abstract">SciX</a> · <a href="https://arxiv.org/abs/2510.06310">arXiv</a></li>
+              <li><b>Mishra, N.</b>, Johnson, S.&nbsp;D., Rudie, G.&nbsp;C., et&nbsp;al. 2026, <i>The Cosmic Ultraviolet Baryon Survey (CUBS) XI: Enriched multi-phase gas beyond the virial radius of a log <i>M</i><sub>⋆</sub>/M<sub>⊙</sub>&nbsp;≈&nbsp;8.4 dwarf galaxy at <i>z</i>&nbsp;=&nbsp;0.57</i>, ApJ, submitted.</li>
+            </ul>
+            <p class="label">Related</p>
+            <ul class="refs" data-keys="2026arXiv261036088K">
+              <li>Kumar, S., Chen, H.-W., Rudie, G.&nbsp;C., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>The Cosmic Ultraviolet Baryon Survey X: Density and pressure profiles of clumpy circumgalactic gas at <i>z</i>&nbsp;=&nbsp;0.4–0.7</i>, ApJ, accepted.
+              <a href="https://scixplorer.org/abs/2026arXiv261036088K/abstract">SciX</a> · <a href="https://arxiv.org/abs/2610.36088">arXiv</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sub" id="p-dwarfs-metals">
+          <h3>The metallicity distribution of cool gas around dwarfs</h3>
+          <div class="row">
+            <div class="prose">
+              <p>
+                Combining the CUBS and MUSEQuBES dwarf samples, we measure the C, α-element and N abundances of the cool
+                CGM around dwarf galaxies, cloud by cloud, and build their distributions from the measurements and limits
+                together. We compare them with the interstellar gas of galaxies of the same stellar mass.
+              </p>
+            </div>
+            <figure class="slides">
+              <div class="slide">
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/cubsmq-metallicity-dark.png" />
+                  <img src="figures/cubsmq-metallicity.png" width="2400" height="2356" loading="lazy"
+                       alt="Four panels of alpha-element and carbon abundance of cool circumgalactic gas around dwarfs versus distance and stellar mass, with the mass-metallicity relation of galaxies." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 6.</b> Abundances of the cool gas around dwarf galaxies, [α/H] (top) and
+                  [C/H] (bottom), against normalized projected distance (left) and stellar mass (right). Filled points are
+                  measurements, hollow points are prior-assisted, black arrows are 95% limits and grey arrows are limits from
+                  H&#8239;<span class="num">I</span> alone. The line and bands show the mass–metallicity relation of galaxies'
+                  interstellar gas (Berg et al. 2012). From <b>Mishra</b> et al. (in prep.).</p>
+              </div>
+              <div class="slide" hidden>
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/cubsmq-kmcdf-dark.png" />
+                  <img src="figures/cubsmq-kmcdf.png" width="2400" height="2398" loading="lazy"
+                       alt="Cumulative distributions of alpha-element and carbon abundance of the cool gas, for all clouds and those within the virial radius, and split by stellar mass." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 7.</b> Distributions of [α/H] (left) and [C/H] (right) in the cool gas,
+                  built from measurements and limits with the Kaplan–Meier estimator: all clouds and those within the virial
+                  radius (top), and split at log&nbsp;<i>M</i><sub>⋆</sub>/M<sub>⊙</sub>&nbsp;=&nbsp;8.4 (bottom). Dashed curves lie
+                  below the lowest measurement, where the data do not constrain them. From <b>Mishra</b> et al. (in prep.).</p>
+              </div>
+            </figure>
+          </div>
+          <div class="meta">
+            <p class="label">Papers</p>
+            <ul class="refs" data-keys="Mishra_inprep_CUBSMUSEQuBES">
+              <li><b>Mishra, N.</b>, et&nbsp;al., <i>CUBS+MUSEQuBES: The chemical enrichment properties of the cool circumgalactic medium around star-forming dwarf galaxies at <i>z</i>&nbsp;=&nbsp;0.05–0.8</i>, ApJL, in prep.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sub" id="p-dla">
+          <h3>Dense, dusty, and diverse: Neutral gas at the disk-halo interface of dwarfs</h3>
+          <div class="row">
+            <div class="prose">
+                <p>
+                  I am extending this work to the densest, most neutral gas around dwarfs: damped Lyα and Lyman-limit
+                  absorbers behind seven dwarfs, four isolated and three satellites of more massive galaxies. Comparing their C, N, O, Fe and Zn abundances and dust depletion with the stars
+                  and H&#8239;<span class="num">II</span> regions of galaxies, we find that the gas spans more than an order of
+                  magnitude in metallicity, and that several absorbers are far more nitrogen-poor than
+                  H&#8239;<span class="num">II</span> regions with the same α abundance.
+                </p>
+              </div>
+            <figure class="slides">
+              <div class="slide">
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/dla-mzr-nalpha-dark.png" />
+                  <img src="figures/dla-mzr-nalpha.png" width="1871" height="1644" loading="lazy"
+                       alt="Two panels for seven dense absorbers around isolated and satellite dwarfs: stellar mass against alpha-element abundance with the mass-metallicity relation, and nitrogen-to-alpha ratio against alpha-element abundance with H II regions." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 7.</b> The seven damped Lyα and Lyman-limit absorbers around
+                  isolated (blue and green) and satellite (orange, pink and purple) dwarfs.<span class="cap-more"> (a) Host stellar mass against
+                  [α/H] of the absorbing gas, with the cool CGM of star-forming dwarfs (grey) and the mass–metallicity
+                  relation of Berg et al. (2012). (b) [N/α] against [α/H], compared with H&#8239;<span class="num">II</span> regions in massive (blue)
+                  and dwarf (red) galaxies.</span> From <b>Mishra</b> et al. (in prep.).</p>
+              </div>
+              <div class="slide" hidden>
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/dla-depletion-dark.png" />
+                  <img src="figures/dla-depletion.png" width="1501" height="1615" loading="lazy"
+                       alt="Dust depletion, [Zn/Fe], against total metallicity for the seven absorbers and for DLAs from De Cia et al. 2016." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 8.</b> Dust depletion, <i>D</i>&nbsp;=&nbsp;[Zn/Fe], against total
+                  metallicity for the same absorbers, compared with DLAs from De Cia et al. (2016). From <b>Mishra</b> et al.
+                  (in prep.).</p>
+              </div>
+              <div class="slide" hidden>
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="figures/dla-voigt-dark.png" />
+                  <img src="figures/dla-voigt.png" width="2400" height="2049" loading="lazy"
+                       alt="A grid of ultraviolet absorption spectra for seven damped Lyman-alpha absorbers with Voigt-profile fits." />
+                </picture>
+                <p class="cap"><b class="fignum">Figure 8.</b> Hubble ultraviolet spectra of damped Lyman-α absorbers around
+                  nearby dwarf galaxies: H&#8239;<span class="num">I</span> Lyman-α (top row) and metal lines (below), with
+                  their best-fit Voigt-profile models. From <b>Mishra</b> et al. (in prep.).</p>
+              </div>
+            </figure>
+          </div>
+          <div class="meta">
+            <p class="label">Papers</p>
+            <ul class="refs" data-keys="Mishra_inprep_DLA">
+              <li><b>Mishra, N.</b>, et&nbsp;al., <i>Differential metal enrichment of neutral, dusty gas in circumgalactic medium around dwarf galaxies traced by damped Lyman-α absorption at <i>z</i>&nbsp;&lt;&nbsp;1</i>, ApJ, in prep.</li>
+            </ul>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===== 2. Quenching ===== -->
+      <section class="project" id="p-quenching">
+        <h2>Dwarf galaxy quenching in TNG50</h2>
+        <div class="row">
+          <div class="prose">
+              <p>
+                With <a href="https://cavestruz.github.io/">Camille Avestruz</a>, I use the TNG50 simulation to study how
+                environment quenches dwarf galaxies. We showed that dwarfs near massive galaxies are mostly quenched, more so
+                near more massive halos, with the effect reaching out to several virial radii, and that many quenched dwarfs
+                that look isolated today were quenched on an earlier passage through a massive halo. Some lose their gas
+                gradually, while others keep it until pericenter and are then rapidly stripped.
+              </p>
+            </div>
+          <figure class="slides">
+            <div class="slide">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="figures/tng-montage-dark.png" />
+                <img src="figures/tng-montage.png" width="2400" height="2290" loading="lazy"
+                     alt="Temperature-coded maps of gas tracer particles around two dwarf galaxies at three times, with density-temperature diagrams below." />
+              </picture>
+              <p class="cap"><b class="fignum">Figure 9.</b> Gas leaving two simulated dwarf galaxies 500&nbsp;Myr before,
+                at, and 500&nbsp;Myr after they quench.<span class="cap-more"> Tracer particles that began in each galaxy's gas are
+                colored by temperature (top two rows); the bottom row shows their density and temperature. Galaxy&nbsp;A keeps
+                its gas until it quenches and then loses it quickly; Galaxy&nbsp;B loses it gradually.
+               </span> From <b>Mishra</b> et al. (2026, submitted).</p>
+            </div>
+            <div class="slide" hidden>
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="figures/tng-pericenter-dark.png" />
+                <img src="figures/tng-pericenter.png" width="2000" height="2640" loading="lazy"
+                     alt="Distance to the massive neighbor, interstellar gas mass and specific star formation rate of fast and slow quenching dwarfs, aligned on their first pericenter." />
+              </picture>
+              <p class="cap"><b class="fignum">Figure 10.</b> Orbits of fast (red) and slow (blue) quenching dwarfs,
+                aligned on their first pericentric passage: (a) distance to the massive neighbor, (b) interstellar gas mass
+                relative to infall, and (c) specific star-formation rate (dashed line: quenching threshold).<span class="cap-more"> Fast
+                quenchers lose their gas and quench at pericenter, while slow quenchers lose their gas gradually and quench
+                between passages.</span> From <b>Mishra</b> et al. (2026, submitted).</p>
+            </div>
+          </figure>
+        </div>
+        <div class="meta">
+          <p><span class="label">Collaborators</span>
+            <a href="https://cavestruz.github.io/">Camille Avestruz</a>, <a href="https://prod.lsa.umich.edu/astro/people/core-faculty/ericbell.html">Eric Bell</a>, <a href="https://www.sdjohnson.org/">Sean Johnson</a>, <a href="http://www.zhuoqiliu.com/">Zhuoqi Liu</a></p>
+          <p class="label">Papers</p>
+          <ul class="refs" data-keys="Mishra_2026_TNG50">
+            <li><b>Mishra, N.</b>, Avestruz, C., Johnson, S.&nbsp;D., Bell, E.&nbsp;F., &amp; Liu, Z. 2026, <i>Tracing the environmental quenching of dwarf galaxies in TNG50</i>, ApJ, submitted.</li>
+          </ul>
+        </div>
+      </section>
+
+      <h2 class="part">Earlier work</h2>
+
+      <!-- ===== 3. Lyman-alpha forest ===== -->
+      <section class="project" id="p-lya">
+        <h2>The Lyman-α forest and reionization</h2>
+        <div class="row">
+          <div class="prose">
+              <p>
+                At Fermilab with <a href="https://astro.uchicago.edu/~gnedin/">Nick Gnedin</a>, we used the Cosmic
+                Reionization on Computers simulations to show that the amplitude of the Lyα forest flux power spectrum
+                at <i>z</i>&nbsp;=&nbsp;5–7 tracks the reionization history, which offers a way to measure when reionization
+                ended. I also studied constraints on reionization from the CMB.
+              </p>
+            </div>
+          <figure class="slides">
+            <div class="slide">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="figures/croc-flux-ps-dark.png" />
+                <img src="figures/croc-flux-ps.png" width="2000" height="1286" loading="lazy"
+                     alt="Lyman-alpha flux power spectrum at five redshifts between 5 and 6.8 with observational data at z = 5." />
+              </picture>
+              <p class="cap"><b class="fignum">Figure 11.</b> The Lyman-α flux power spectrum from <i>z</i>&nbsp;=&nbsp;5 to 7
+                in one Cosmic Reionization on Computers simulation, compared with measurements at <i>z</i>&nbsp;=&nbsp;5
+                (Boera et al. 2019). From <b>Mishra</b> &amp; Gnedin (2022).</p>
+            </div>
+            <div class="slide" hidden>
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="figures/croc-zoff-dark.png" />
+                <img src="figures/croc-zoff.png" width="2000" height="1403" loading="lazy"
+                     alt="Peak amplitude of the flux power spectrum versus redshift for simulations shifted in redshift, with observational estimates." />
+              </picture>
+              <p class="cap"><b class="fignum">Figure 12.</b> How the peak amplitude of the flux power spectrum could measure
+                the redshift at which reionization completes: simulated curves shifted in redshift, compared with estimates
+                from observations (points). From <b>Mishra</b> &amp; Gnedin (2022).</p>
+            </div>
+          </figure>
+        </div>
+        <div class="meta">
+          <p><span class="label">Collaborators</span>
+            <a href="https://astro.uchicago.edu/~gnedin/">Nick Gnedin</a></p>
+          <p class="label">Papers</p>
+          <ul class="refs" data-keys="2022ApJ...928..174M">
+            <li><b>Mishra, N.</b>, &amp; Gnedin, N.&nbsp;Y. 2022, <i>Cosmic Reionization on Computers: Evolution of the flux power spectrum</i>, ApJ, 928, 174.
+              <a href="https://scixplorer.org/abs/2022ApJ...928..174M/abstract">SciX</a> · <a href="https://arxiv.org/abs/2109.13252">arXiv</a></li>
+          </ul>
+          <p><span class="label">Poster</span>
+            <a href="https://drive.google.com/file/d/1N6gzkKZhJ5ys09r0dTMGPrxB3Cuptzy0/view?usp=sharing">constraints on reionization from the CMB with CROC</a> (Fermilab, 2021)</p>
+        </div>
+      </section>
+
+      <!-- ===== 4. CMB lensing ===== -->
+      <section class="project" id="p-cmb">
+        <h2>Foregrounds in CMB lensing</h2>
+        <div class="row">
+          <div class="prose">
+              <p>
+                As an undergraduate at Berkeley, I worked with <a href="https://sites.google.com/view/emmanuelschaan">Emmanuel
+                Schaan</a> on CMB lensing. We showed that extragalactic foregrounds in CMB maps (the CIB, SZ effects and radio sources)
+                are themselves lensed, which biases CMB lensing measurements at the percent level, comparable to the
+                statistical precision of Simons Observatory.
+              </p>
+            </div>
+          <figure class="slides">
+            <div class="slide">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="figures/cmblens-primary-bias-dark.png" />
+                <img src="figures/cmblens-primary-bias.png" width="1500" height="1251" loading="lazy"
+                     alt="Relative bias on the CMB lensing power spectrum from each lensed foreground versus lensing multipole, for the quadratic estimator." />
+              </picture>
+              <p class="cap"><b class="fignum">Figure 13.</b> The primary bias on the CMB lensing power spectrum expected for
+                Simons Observatory from each lensed foreground, for the quadratic estimator (QE)<span class="cap-more">; the paper also shows the
+                shear and magnification estimators</span>.<span class="cap-more"> The bias reaches about one percent, comparable to the statistical
+                uncertainty (grey).</span> From <b>Mishra</b> &amp; Schaan (2019).</p>
+            </div>
+            <div class="slide" hidden>
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="figures/cmblens-foregrounds-dark.png" />
+                <img src="figures/cmblens-foregrounds.png" width="2000" height="1497" loading="lazy"
+                     alt="Power spectra of extragalactic foregrounds compared with the lensed CMB and detector noise." />
+              </picture>
+              <p class="cap"><b class="fignum">Figure 14.</b> Power spectra of extragalactic foregrounds at 143&nbsp;GHz,
+                compared with the lensed CMB and detector noise.<span class="cap-more"> On small scales the foregrounds exceed the noise.
+               </span> From <b>Mishra</b> &amp; Schaan (2019).</p>
+            </div>
+          </figure>
+        </div>
+        <div class="meta">
+          <p><span class="label">Collaborators</span>
+            <a href="https://sites.google.com/view/emmanuelschaan">Emmanuel Schaan</a></p>
+          <p class="label">Papers</p>
+          <ul class="refs" data-keys="2019PhRvD.100l3504M">
+            <li><b>Mishra, N.</b>, &amp; Schaan, E. 2019, <i>Bias to CMB lensing from lensed foregrounds</i>, PhRvD, 100, 123504.
+              <a href="https://scixplorer.org/abs/2019PhRvD.100l3504M/abstract">SciX</a> · <a href="https://arxiv.org/abs/1908.08057">arXiv</a></li>
+          </ul>
+          <p class="label">Related</p>
+          <ul class="refs" data-keys="2024PhRvD.109j3539S">
+            <li>Schutt, T., Maniyar, A.&nbsp;S., Schaan, E., Coulton, W.&nbsp;R., &amp; <b>Mishra, N.</b> 2024, <i>New temperature inversion estimator to detect CMB patchy screening by large-scale structure</i>, PhRvD, 109, 103539.
+              <a href="https://scixplorer.org/abs/2024PhRvD.109j3539S/abstract">SciX</a> · <a href="https://arxiv.org/abs/2401.13040">arXiv</a></li>
+          </ul>
+          <p><span class="label">Talk &amp; poster</span>
+            Simons Observatory collaboration, 2019: <a href="https://drive.google.com/file/d/1dWrQrhB0moSJ9O689zwzJHJY4LZAfqfd/view?usp=sharing">slides</a> ·
+            UC Berkeley Undergraduate Physics Symposium, 2018: <a href="https://drive.google.com/file/d/18AW06Ywywsk3P1AyXzOskSAr6hfvv9An/view?usp=sharing">poster</a></p>
+        </div>
+      </section>
+
+      <!-- ===== Other collaborations ===== -->
+      <section class="project" id="p-other">
+        <h2 class="nonum">Other collaborations</h2>
+        <div class="meta">
+          <p class="label">Quasars, their nebulae and their environments</p>
+          <ul class="refs" data-keys="2026ApJ..1008..247L 2026ApJ..1000..229F 2025ApJ...984..140L 2024ApJ...966..218J 2024ApJ...965..143L 2024MNRAS.527.5429L">
+            <li>Liu, Z., Johnson, S.&nbsp;D., Bell, E.&nbsp;F., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>A comprehensive study of morphology and kinematics in extended nebulae around UV-luminous quasars at <i>z</i>&nbsp;≈&nbsp;1</i>, ApJ, 1008, 247.
+              <a href="https://scixplorer.org/abs/2026ApJ..1008..247L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2605.01981">arXiv</a></li>
+            <li>Fuller, E., Johnson, S.&nbsp;D., Stern, J., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>Under pressure: Ultraviolet emission-line ratios as barometers of active galactic nuclei feedback mechanisms</i>, ApJ, 1000, 229.
+              <a href="https://scixplorer.org/abs/2026ApJ..1000..229F/abstract">SciX</a> · <a href="https://arxiv.org/abs/2602.17039">arXiv</a></li>
+            <li>Liu, Z., Johnson, S.&nbsp;D., Li, J.&nbsp;I.-H., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2025, <i>The morphology and kinematics of a giant, symmetric nebula around a radio-loud quasar 3C 57: Extended rotating gas or biconical outflows?</i>, ApJ, 984, 140.
+              <a href="https://scixplorer.org/abs/2025ApJ...984..140L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2503.12597">arXiv</a></li>
+            <li>Johnson, S.&nbsp;D., Liu, Z., Li, J.&nbsp;I.-H., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>Discovery of optically emitting circumgalactic nebulae around the majority of UV-luminous quasars at intermediate redshift</i>, ApJ, 966, 218.
+              <a href="https://scixplorer.org/abs/2024ApJ...966..218J/abstract">SciX</a> · <a href="https://arxiv.org/abs/2404.00088">arXiv</a></li>
+            <li>Li, J.&nbsp;I.-H., Johnson, S.&nbsp;D., Boettcher, E., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>The Cosmic Ultraviolet Baryon Survey (CUBS). VIII. Group environment of the most luminous quasars at <i>z</i>&nbsp;≈&nbsp;1</i>, ApJ, 965, 143.
+              <a href="https://scixplorer.org/abs/2024ApJ...965..143L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2403.03983">arXiv</a></li>
+            <li>Liu, Z., Johnson, S.&nbsp;D., Li, J.&nbsp;I.-H., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>The first comprehensive study of a giant nebula around a radio-quiet quasar in the <i>z</i>&nbsp;&lt;&nbsp;1 Universe</i>, MNRAS, 527, 5429.
+              <a href="https://scixplorer.org/abs/2024MNRAS.527.5429L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2309.00053">arXiv</a></li>
+          </ul>
+          <p class="label">Earlier projects</p>
+          <ul class="refs">
+            <li>Cosmological inference from the Lyman-α forest with sliced iterative normalizing flows, senior thesis with
+              <a href="https://physics.berkeley.edu/people/faculty/uros-seljak">Uroš Seljak</a>, Chirag Modi and Benjamin Horowitz (UC Berkeley, 2021).
+              <a href="https://drive.google.com/file/d/1XuXI_SQHKejJCku6RJHtCKTVew9w3axV/view?usp=sharing">Poster</a></li>
+            <li>Fisher forecasts for Lyman-α forest BAO in the second five-year DESI survey, with
+              <a href="https://astro.berkeley.edu/people/martin-white">Martin White</a> (Berkeley Lab, 2022): re-observing
+              the first survey's quasars would tighten constraints on <i>D</i><sub>A</sub> and <i>H</i>(<i>z</i>) by about 20%.
+              <a href="https://drive.google.com/file/d/1xZfcY1qph5UihVu_LhX-0JBN_Vz0GCwD/view?usp=sharing">Poster</a></li>
+          </ul>
+          <p class="label">Other</p>
+          <ul class="refs" data-keys="Kakoly_inprep_DESI 2024ApJ...977..223L 2021PhRvD.104c2010R 2016ApJ...829L..28P">
+            <li>Kakoly, A., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>), <i>The circumgalactic medium of <i>L</i><sub>⋆</sub> galaxies at <i>z</i>&nbsp;≈&nbsp;1.5 traced by DESI: Evidence that a quasi-static hot phase has not yet formed</i>, MNRAS, in prep.</li>
+            <li>Li, J.&nbsp;I.-H., Johnson, S.&nbsp;D., Avestruz, C., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>Fast and flexible inference framework for continuum reverberation mapping using simulation-based inference with deep learning</i>, ApJ, 977, 223.
+              <a href="https://scixplorer.org/abs/2024ApJ...977..223L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2407.14621">arXiv</a></li>
+            <li>Ren, R., Bathurst, C., Chang, Y.&nbsp;Y., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2021, <i>Design and characterization of a phonon-mediated cryogenic particle detector with an eV-scale threshold and 100 keV-scale dynamic range</i>, PhRvD, 104, 032010.
+              <a href="https://scixplorer.org/abs/2021PhRvD.104c2010R/abstract">SciX</a> · <a href="https://arxiv.org/abs/2012.12430">arXiv</a> · Dark matter detection with SuperCDMS; <a href="https://drive.google.com/file/d/1nKGlg7HyUcKixctRa59Tt69s8TmLjG-P/view?usp=sharing">poster</a> (Fermilab, 2020).</li>
+            <li>Palliyaguru, N.&nbsp;T., Corsi, A., Kasliwal, M.&nbsp;M., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2016, <i>Radio follow-up of gravitational-wave triggers during Advanced LIGO O1</i>, ApJL, 829, L28.
+              <a href="https://scixplorer.org/abs/2016ApJ...829L..28P/abstract">SciX</a> · <a href="https://arxiv.org/abs/1608.06518">arXiv</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <!-- VIEW:research:END -->
+
+    <!-- VIEW:viz:BEGIN -->
+    <!-- ===================== Visualizations view (#visualizations, #v-...) ===================== -->
+    <!-- Left column: list of visualizations, also cloned into the contents block (research.js). -->
+    <nav id="viz-nav" aria-label="Visualizations">
+      <a class="home-link" href="/">
+        <img src="image.jpg" alt="" class="avatar-small" />
+        <span>Nishant Mishra</span>
+      </a>
+      <h2 class="nav-title">Visualizations</h2>
+      <ol class="nav-list">
+        <li><a href="#v-cgm"><span class="no">1</span>A quasar&rsquo;s light through the cosmic web</a></li>
+        <li><a href="#v-cloudy"><span class="no">2</span>Fitting photoionization models to Hubble spectra</a></li>
+      </ol>
+    </nav>
+
+    <main id="viz" aria-label="Visualizations">
+      <header class="viz-head">
+        <h1 class="toc-title">Visualizations</h1>
+        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+      </header>
+      <section class="viz-item" id="v-cgm">
+        <h2 class="toc-heading">Following a quasar&rsquo;s light through the cosmic web</h2>
+        <figure>
+          <div class="viz-frame">
+            <video poster="cgm-animation/cgm_animation_poster.png" width="3840" height="2160"
+                   data-poster-dark="cgm-animation/cgm_animation_poster_dark.png"
+                   muted loop playsinline controls preload="none"
+                   aria-label="Animation: light from a background quasar travels left to right past twenty galaxies at decreasing redshift. Each time it crosses a galaxy's surrounding gas or an intergalactic cloud, new absorption lines appear in the spectrum below, which becomes a dense forest of overlapping lines.">
+              <!-- dark copies (tools/make_dark_video.py) for dark mode; 1080p on small screens -->
+              <source src="cgm-animation/cgm_animation_1080p_dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark) and (max-width: 1200px)" />
+              <source src="cgm-animation/cgm_animation_dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)" />
+              <source src="cgm-animation/cgm_animation_1080p.mp4" type="video/mp4" media="(max-width: 1200px)" />
+              <source src="cgm-animation/cgm_animation.mp4" type="video/mp4" />
+              <a href="cgm-animation/cgm_animation.mp4">Download the animation (MP4)</a>
+            </video>
+          </div>
+          <figcaption>
+            Light from a background quasar at redshift <i>z</i> = 0.8 crosses the gas around twenty foreground
+            galaxies, and many faint intergalactic clouds, on its way to the Hubble Space Telescope. Astronomers use
+            redshift as a measure of distance. The universe expands while light travels, so light from a source at
+            redshift <i>z</i> arrives with its wavelength stretched by a factor of 1 + <i>z</i>, and this quasar's
+            light set out about 7 billion years ago. The spectrum's top axis gives the wavelengths at which the
+            quasar emitted the light, and its bottom axis follows them as they stretch, until they match the
+            wavelengths Hubble observes. Each crossing
+            imprints absorption lines at that gas's own redshift, so the same atomic transitions from different
+            galaxies land at different observed wavelengths. The spectrum grows from a clean quasar continuum into
+            a dense forest of overlapping lines. Each galaxy leaves many lines, and lines from galaxies at very
+            different distances can fall on top of each other, so every line must be assigned to the right galaxy
+            and redshift before the gas can be measured.
+          </figcaption>
+        </figure>
+        <p class="viz-links"><a href="cgm-animation/">Standalone page</a><span class="sep" aria-hidden="true">·</span><a href="cgm-animation/cgm_animation.mp4" download>Download the 4K video (MP4)</a></p>
+      </section>
+      <section class="viz-item" id="v-cloudy">
+        <h2 class="toc-heading">From a photoionization model to a Hubble spectrum, and back</h2>
+        <figure>
+          <div class="viz-frame">
+            <video poster="cloudy-mcmc-animation/cloudy_mcmc_poster.png" width="3840" height="2160"
+                   data-poster-dark="cloudy-mcmc-animation/cloudy_mcmc_poster_dark.png"
+                   muted loop playsinline controls preload="none"
+                   aria-label="Animation: a quasar's light passes through a model gas cloud on its way to Hubble. Nine absorption lines from the cloud change as its density, size, oxygen abundance and carbon abundance vary, and a cartoon of the cloud changes with them. A Markov chain then fits a mock spectrum; its samples fill a corner plot and turn into credible contours, first for one cloud and then for two.">
+              <!-- dark copies (rendered dark, astro-diagram theme) for dark mode; 1080p on small screens -->
+              <source src="cloudy-mcmc-animation/cloudy_mcmc_1080p_dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark) and (max-width: 1200px)" />
+              <source src="cloudy-mcmc-animation/cloudy_mcmc_dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)" />
+              <source src="cloudy-mcmc-animation/cloudy_mcmc_1080p.mp4" type="video/mp4" media="(max-width: 1200px)" />
+              <source src="cloudy-mcmc-animation/cloudy_mcmc.mp4" type="video/mp4" />
+              <a href="cloudy-mcmc-animation/cloudy_mcmc.mp4">Download the animation (MP4)</a>
+            </video>
+          </div>
+          <figcaption>
+            A photoionized gas cloud, modelled with <a href="https://www.nublado.org/"><span class="pkg">Cloudy</span></a> under the Khaire &amp; Srianand UV background, sets the
+            column densities of H&nbsp;I, O&nbsp;II&ndash;IV and C&nbsp;II&ndash;IV. These columns give Voigt profiles for
+            nine transitions, which are blurred by Hubble&rsquo;s spectrographs and given flux-dependent noise. First, a
+            single model moves through gas density log(<i>n</i><sub>H</sub>/cm<sup>&minus;3</sup>), cloud size
+            log(<i>L</i>/kpc), oxygen abundance [O/H] and carbon abundance [C/H], and the predicted spectra and the cartoon
+            cloud change with it. Then a Metropolis&ndash;Hastings chain fits a mock spectrum made from known values. Each
+            sample&rsquo;s model is drawn over the data, the samples fill in a corner plot, and they become 68% and 95%
+            credible contours around the true values. Finally, a second cloud at +55&nbsp;km/s joins the spectrum, and a
+            joint eight-parameter fit recovers both clouds.
+          </figcaption>
+        </figure>
+        <p class="viz-links"><a href="cloudy-mcmc-animation/">Standalone page</a><span class="sep" aria-hidden="true">·</span><a href="cloudy-mcmc-animation/cloudy_mcmc.mp4" download>Download the 4K video (MP4)</a><span class="sep" aria-hidden="true">·</span><a href="cloudy-mcmc-animation/cloudy_mcmc_dark.mp4" download>dark version</a></p>
+      </section>
+    </main>
+    <!-- VIEW:viz:END -->
+
+    <!-- VIEW:sw:BEGIN -->
+    <!-- ===================== Software view (#software, #s-...) ===================== -->
+    <!-- Short page, so no contents block or sidebar: the title, then the packages. -->
+    <main id="sw" aria-label="Software">
+      <header class="sw-title">
+        <h1 class="toc-title">Software</h1>
+        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+      </header>
+      <p class="sw-intro">
+        Two Python packages behind my work on dwarf galaxies and their gas.
+      </p>
+
+      <section class="viz-item sw-item" id="s-tahr">
+        <div class="sw-row">
+          <a class="sw-logo-link" href="https://en.wikipedia.org/wiki/Himalayan_tahr" target="_blank" rel="noopener" aria-label="The Himalayan tahr on Wikipedia (opens in a new tab)">
+            <picture class="sw-logo">
+              <source media="(prefers-color-scheme: dark)" srcset="software/tahr_icon_dark.svg" />
+              <img src="software/tahr_icon_light.svg" width="512" height="512"
+                   alt="The tahr logo: a Himalayan tahr standing astride the trough of a Lyman-alpha absorption line, above two more absorption spectra (C IV and Si III) in a plot frame." />
+            </picture>
+            <picture class="sw-logo-alt" aria-hidden="true">
+              <source media="(prefers-color-scheme: dark)" srcset="software/tahr_icon_link_dark.svg" />
+              <img src="software/tahr_icon_link_light.svg" width="512" height="512" alt="" />
+            </picture>
+          </a>
+          <div class="sw-head">
+            <h2 class="toc-heading"><a class="sw-name" href="https://github.com/mishra-n/tahr" title="tahr on GitHub">tahr</a></h2>
+            <p class="sw-text">
+              <span class="pkg">tahr</span> fits Voigt profiles to ultraviolet quasar spectra and samples their
+              posteriors. It then turns the measured column densities into gas densities, metallicities and abundances
+              with <a href="https://www.nublado.org/"><span class="pkg">Cloudy</span></a> photoionization models. It is written in
+              <a href="https://docs.jax.dev/"><span class="pkg">JAX</span></a>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="viz-item sw-item" id="s-markhor">
+        <div class="sw-row">
+          <a class="sw-logo-link" href="https://en.wikipedia.org/wiki/Markhor" target="_blank" rel="noopener" aria-label="The markhor on Wikipedia (opens in a new tab)">
+            <picture class="sw-logo">
+              <source media="(prefers-color-scheme: dark)" srcset="software/markhor_icon_dark.svg" />
+              <img src="software/markhor_icon_light.svg" width="512" height="512"
+                   alt="The markhor logo: a markhor with corkscrew horns standing on the [O III] emission line of a star-forming galaxy spectrum, above post-starburst and quiescent spectra in a plot frame; its horn rises through the top of the frame." />
+            </picture>
+            <picture class="sw-logo-alt" aria-hidden="true">
+              <source media="(prefers-color-scheme: dark)" srcset="software/markhor_icon_link_dark.svg" />
+              <img src="software/markhor_icon_link_light.svg" width="512" height="512" alt="" />
+            </picture>
+          </a>
+          <div class="sw-head">
+            <h2 class="toc-heading"><a class="sw-name" href="https://github.com/mishra-n/markhor" title="markhor on GitHub">markhor</a></h2>
+            <p class="sw-text">
+              <span class="pkg">markhor</span> measures the dwarf galaxies in the CUBS quasar fields: photometry, MUSE
+              emission lines, SED fits with <a href="https://bagpipes.readthedocs.io/"><span class="pkg">Bagpipes</span></a>,
+              star-formation rates and gas metallicities.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- VIEW:sw:END -->
+
+    <!-- ===================== CV view (/cv/, #c-...): written by tools/make_cv.py from the CV's cv_4.tex ===================== -->
+    <!-- VIEW:cv:BEGIN -->
+    <!-- CV:BEGIN -->
+    <!-- written by tools/make_cv.py from cv_4.tex; edit the CV there and rebuild -->
+    <nav id="cv-nav" aria-label="CV">
+      <a class="home-link" href="/">
+        <img src="image.jpg" alt="" class="avatar-small" />
+        <span>Nishant Mishra</span>
+      </a>
+      <h2 class="nav-title">CV</h2>
+      <ol class="nav-list nav-unnumbered">
+        <li><a href="#c-education">Education &amp; Experience</a></li>
+        <li><a href="#c-publications">Publications</a></li>
+        <li><a href="#c-presentations">Presentations</a></li>
+        <li><a href="#c-observing">Observing</a></li>
+        <li><a href="#c-awards">Awards &amp; Grants</a></li>
+        <li><a href="#c-teaching">Teaching</a></li>
+        <li><a href="#c-service">Service</a></li>
+        <li><a href="#c-outreach">Outreach</a></li>
+      </ol>
+    </nav>
+
+    <main id="cv" aria-label="CV">
+      <header class="viz-head">
+        <h1 class="toc-title">CV</h1>
+        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+      </header>
+      <p class="cv-top"><a class="cv-pdf" href="/CV_2026.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i>Download the PDF</a></p>
+      <p class="cv-meta"><a href="mailto:mishran@umich.edu">mishran@umich.edu</a><span class="sep" aria-hidden="true">·</span>Last updated November 13, 2026</p>
+      <section class="cv-sec" id="c-education">
+        <h2 class="cv-h">Education &amp; Experience</h2>
+<div class="cv-entry">
+<div class="cv-place"><b>University of Michigan, Ann Arbor</b></div>
+<div class="cv-row"><span class="cv-what">Ph.D. in Astronomy &amp; Astrophysics</span><span class="cv-date">May 2024 - May 2028</span></div>
+<div class="cv-row"><span class="cv-what">M.S. in Astronomy &amp; Astrophysics</span><span class="cv-date">Aug 2022 - May 2024</span></div>
+<div class="cv-note">Advisor(s): Sean Johnson (primary) <br> Thesis committee: Eric Bell, Jinyi Yang, Camille Avestruz (Department of Physics, UM), Gwen Rudie (Carnegie Observatories)</div>
+</div>
+<div class="cv-entry">
+<div class="cv-place"><b>The Observatories of the Carnegie Institution for Science, Pasadena</b></div>
+<div class="cv-row"><span class="cv-what">Visiting Researcher</span><span class="cv-date">Jan 2026 - June 2026</span></div>
+<div class="cv-note">Advisor: Gwen Rudie</div>
+</div>
+<div class="cv-entry">
+<div class="cv-place"><b>University of California, Berkeley</b></div>
+<div class="cv-row"><span class="cv-what">B.A. in Physics, Astrophysics (Honors)</span><span class="cv-date">Aug 2017 - May 2021</span></div>
+<div class="cv-note">Advisor(s): Uroš Seljak (thesis), Emmanuel Schaan, Martin White</div>
+</div>
+      </section>
+      <section class="cv-sec" id="c-publications">
+        <h2 class="cv-h">Publications</h2>
+<h3 class="cv-sub">First &amp; Second Author</h3>
+<div class="cv-refs cv-numbered" style="counter-reset: pub 9">
+<ul class="refs" data-keys="Mishra_inprep_CUBSMUSEQuBES Mishra_inprep_DLA Mishra_2026_TNG50 Mishra_2026_CUBSXI 2026ApJ...996L..30J 2024ApJ...976..149M 2022ApJ...928..174M 2019PhRvD.100l3504M">
+  <li><b>Mishra, N.</b>, et&nbsp;al., <i>CUBS+MUSEQuBES: The chemical enrichment properties of the cool circumgalactic medium around star-forming dwarf galaxies at <i>z</i>&nbsp;=&nbsp;0.05–0.8</i>, ApJL, in prep.</li>
+  <li><b>Mishra, N.</b>, et&nbsp;al., <i>Differential metal enrichment of neutral, dusty gas in circumgalactic medium around dwarf galaxies traced by damped Lyman-α absorption at <i>z</i>&nbsp;&lt;&nbsp;1</i>, ApJ, in prep.</li>
+  <li><b>Mishra, N.</b>, Avestruz, C., Johnson, S.&nbsp;D., Bell, E.&nbsp;F., &amp; Liu, Z. 2026, <i>Tracing the environmental quenching of dwarf galaxies in TNG50</i>, ApJ, submitted.</li>
+  <li><b>Mishra, N.</b>, Johnson, S.&nbsp;D., Rudie, G.&nbsp;C., et&nbsp;al. 2026, <i>The Cosmic Ultraviolet Baryon Survey (CUBS) XI: Enriched multi-phase gas beyond the virial radius of a log <i>M</i><sub>⋆</sub>/M<sub>⊙</sub>&nbsp;≈&nbsp;8.4 dwarf galaxy at <i>z</i>&nbsp;=&nbsp;0.57</i>, ApJ, submitted.</li>
+  <li>Johnson, S.&nbsp;D., <b>Mishra, N.</b>, Muzahid, S., et&nbsp;al. 2026, <i>MUSEQuBES: Physical conditions, origins, and multielement abundances of the circumgalactic medium of an isolated, star-forming dwarf galaxy at <i>z</i>&nbsp;=&nbsp;0.57</i>, ApJL, 996, L30.
+              <a href="https://scixplorer.org/abs/2026ApJ...996L..30J/abstract">SciX</a> · <a href="https://arxiv.org/abs/2510.06310">arXiv</a></li>
+  <li><b>Mishra, N.</b>, Johnson, S.&nbsp;D., Rudie, G.&nbsp;C., et&nbsp;al. 2024, <i>The Cosmic Ultraviolet Baryon Survey (CUBS). IX. The enriched circumgalactic and intergalactic medium around star-forming field dwarf galaxies traced by O&#8239;<span class="num">VI</span> absorption</i>, ApJ, 976, 149.
+              <a href="https://scixplorer.org/abs/2024ApJ...976..149M/abstract">SciX</a> · <a href="https://arxiv.org/abs/2408.11151">arXiv</a></li>
+  <li><b>Mishra, N.</b>, &amp; Gnedin, N.&nbsp;Y. 2022, <i>Cosmic Reionization on Computers: Evolution of the flux power spectrum</i>, ApJ, 928, 174.
+              <a href="https://scixplorer.org/abs/2022ApJ...928..174M/abstract">SciX</a> · <a href="https://arxiv.org/abs/2109.13252">arXiv</a></li>
+  <li><b>Mishra, N.</b>, &amp; Schaan, E. 2019, <i>Bias to CMB lensing from lensed foregrounds</i>, PhRvD, 100, 123504.
+              <a href="https://scixplorer.org/abs/2019PhRvD.100l3504M/abstract">SciX</a> · <a href="https://arxiv.org/abs/1908.08057">arXiv</a></li>
+</ul>
+</div>
+<h3 class="cv-sub">Co-Author</h3>
+<div class="cv-refs cv-numbered" style="counter-reset: pub 14">
+<ul class="refs" data-keys="Kakoly_inprep_DESI 2026arXiv261036088K 2026arXiv260515275P 2026ApJ..1008..247L 2026ApJ..1000..229F 2025ApJ...984..140L 2024ApJ...977..223L 2024ApJ...966..218J 2024ApJ...965..143L 2024PhRvD.109j3539S 2024MNRAS.527.5429L 2021PhRvD.104c2010R 2016ApJ...829L..28P">
+  <li>Kakoly, A., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>), <i>The circumgalactic medium of <i>L</i><sub>⋆</sub> galaxies at <i>z</i>&nbsp;≈&nbsp;1.5 traced by DESI: Evidence that a quasi-static hot phase has not yet formed</i>, MNRAS, in prep.</li>
+  <li>Kumar, S., Chen, H.-W., Rudie, G.&nbsp;C., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>The Cosmic Ultraviolet Baryon Survey X: Density and pressure profiles of clumpy circumgalactic gas at <i>z</i>&nbsp;=&nbsp;0.4–0.7</i>, ApJ, accepted.
+              <a href="https://scixplorer.org/abs/2026arXiv261036088K/abstract">SciX</a> · <a href="https://arxiv.org/abs/2610.36088">arXiv</a></li>
+  <li>Piacitelli, D.&nbsp;R., Brooks, A.&nbsp;M., Sanchez, N.&nbsp;N., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>The Simulated Oxygen Shortage (SOS): Mapping the missing O&#8239;<span class="num">VI</span> in simulated dwarf galaxies to subgrid physics</i>, ApJ, submitted.
+              <a href="https://scixplorer.org/abs/2026arXiv260515275P/abstract">SciX</a> · <a href="https://arxiv.org/abs/2605.15275">arXiv</a></li>
+  <li>Liu, Z., Johnson, S.&nbsp;D., Bell, E.&nbsp;F., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>A comprehensive study of morphology and kinematics in extended nebulae around UV-luminous quasars at <i>z</i>&nbsp;≈&nbsp;1</i>, ApJ, 1008, 247.
+              <a href="https://scixplorer.org/abs/2026ApJ..1008..247L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2605.01981">arXiv</a></li>
+  <li>Fuller, E., Johnson, S.&nbsp;D., Stern, J., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>Under pressure: Ultraviolet emission-line ratios as barometers of active galactic nuclei feedback mechanisms</i>, ApJ, 1000, 229.
+              <a href="https://scixplorer.org/abs/2026ApJ..1000..229F/abstract">SciX</a> · <a href="https://arxiv.org/abs/2602.17039">arXiv</a></li>
+  <li>Liu, Z., Johnson, S.&nbsp;D., Li, J.&nbsp;I.-H., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2025, <i>The morphology and kinematics of a giant, symmetric nebula around a radio-loud quasar 3C 57: Extended rotating gas or biconical outflows?</i>, ApJ, 984, 140.
+              <a href="https://scixplorer.org/abs/2025ApJ...984..140L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2503.12597">arXiv</a></li>
+  <li>Li, J.&nbsp;I.-H., Johnson, S.&nbsp;D., Avestruz, C., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>Fast and flexible inference framework for continuum reverberation mapping using simulation-based inference with deep learning</i>, ApJ, 977, 223.
+              <a href="https://scixplorer.org/abs/2024ApJ...977..223L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2407.14621">arXiv</a></li>
+  <li>Johnson, S.&nbsp;D., Liu, Z., Li, J.&nbsp;I.-H., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>Discovery of optically emitting circumgalactic nebulae around the majority of UV-luminous quasars at intermediate redshift</i>, ApJ, 966, 218.
+              <a href="https://scixplorer.org/abs/2024ApJ...966..218J/abstract">SciX</a> · <a href="https://arxiv.org/abs/2404.00088">arXiv</a></li>
+  <li>Li, J.&nbsp;I.-H., Johnson, S.&nbsp;D., Boettcher, E., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>The Cosmic Ultraviolet Baryon Survey (CUBS). VIII. Group environment of the most luminous quasars at <i>z</i>&nbsp;≈&nbsp;1</i>, ApJ, 965, 143.
+              <a href="https://scixplorer.org/abs/2024ApJ...965..143L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2403.03983">arXiv</a></li>
+  <li>Schutt, T., Maniyar, A.&nbsp;S., Schaan, E., Coulton, W.&nbsp;R., &amp; <b>Mishra, N.</b> 2024, <i>New temperature inversion estimator to detect CMB patchy screening by large-scale structure</i>, PhRvD, 109, 103539.
+              <a href="https://scixplorer.org/abs/2024PhRvD.109j3539S/abstract">SciX</a> · <a href="https://arxiv.org/abs/2401.13040">arXiv</a></li>
+  <li>Liu, Z., Johnson, S.&nbsp;D., Li, J.&nbsp;I.-H., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>The first comprehensive study of a giant nebula around a radio-quiet quasar in the <i>z</i>&nbsp;&lt;&nbsp;1 Universe</i>, MNRAS, 527, 5429.
+              <a href="https://scixplorer.org/abs/2024MNRAS.527.5429L/abstract">SciX</a> · <a href="https://arxiv.org/abs/2309.00053">arXiv</a></li>
+  <li>Ren, R., Bathurst, C., Chang, Y.&nbsp;Y., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2021, <i>Design and characterization of a phonon-mediated cryogenic particle detector with an eV-scale threshold and 100 keV-scale dynamic range</i>, PhRvD, 104, 032010.
+              <a href="https://scixplorer.org/abs/2021PhRvD.104c2010R/abstract">SciX</a> · <a href="https://arxiv.org/abs/2012.12430">arXiv</a> · Dark matter detection with SuperCDMS; <a href="https://drive.google.com/file/d/1nKGlg7HyUcKixctRa59Tt69s8TmLjG-P/view?usp=sharing">poster</a> (Fermilab, 2020).</li>
+  <li>Palliyaguru, N.&nbsp;T., Corsi, A., Kasliwal, M.&nbsp;M., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2016, <i>Radio follow-up of gravitational-wave triggers during Advanced LIGO O1</i>, ApJL, 829, L28.
+              <a href="https://scixplorer.org/abs/2016ApJ...829L..28P/abstract">SciX</a> · <a href="https://arxiv.org/abs/1608.06518">arXiv</a></li>
+</ul>
+</div>
+      </section>
+      <section class="cv-sec" id="c-presentations">
+        <h2 class="cv-h">Presentations</h2>
+<h3 class="cv-sub">Invited Talks</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what"><i>Borthakur Group Meeting</i>, Arizona State University, Tempe, AZ, June&nbsp;2026.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Riverside Astrophysics Seminar</i>, UC Riverside, Riverside, CA, May&nbsp;2026.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Oh Group Meeting</i>, UC Santa Barbara, Santa Barbara, CA, March&nbsp;2026.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Yale Galaxy Lunch</i>, Yale University, New Haven, CT, December&nbsp;2025.</span></div></li>
+</ul>
+<h3 class="cv-sub">Contributed Talks</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what"><i>GalScale: The many scales of galaxy environments</i>, Ascona, Switzerland, July&nbsp;2026.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>MMC2025: Multi-phase, Multi-temperature, and Complex</i>, Olbia, Sardinia, Italy, October&nbsp;2025.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Cosmic Ecosystems</i>, Perimeter Institute for Theoretical Physics, Waterloo, ON, Canada, July&nbsp;2025, <a href="https://pdf.pirsa.org/files/25070058.pdf">Slides</a>, <a href="https://pirsa.org/25070058">Video</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Galactic Frontiers II</i>, Dartmouth College, Hanover, NH, June&nbsp;2025, <a href="https://drive.google.com/file/d/1cKUXzSTwGyEdf9ceBXNvPv8GVMGNhvMv/view?usp=sharing">Slides</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>5th Magellan Science Meeting</i>, Carnegie Science Earth and Planets Laboratory, Washington, DC, May&nbsp;2025.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Baryons Beyond Galactic Boundaries</i>, IUCAA, Pune, India, December&nbsp;2024.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>CGM-Chile 2024: Resolving the Circumgalactic Medium and its Impact on Galaxy Evolution</i>, ESO, Santa Cruz, Colchagua, Chile, November&nbsp;2024, <a href="https://doi.org/10.5281/zenodo.14733822">Slides</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Multiphase Madness</i>, Center for Astrophysics, Harvard &amp; Smithsonian, Cambridge, MA, August&nbsp;2024, <a href="https://www.youtube.com/watch?v=vQJYZhXdGgk">Video</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Simons Observatory Collaboration</i>, September&nbsp;2019, <a href="https://drive.google.com/file/d/1dWrQrhB0moSJ9O689zwzJHJY4LZAfqfd/view?usp=sharing">Slides</a>.</span></div></li>
+</ul>
+<h3 class="cv-sub">Flash Talks/Posters</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what"><i>The Metal-Poor Frontier: Understanding Low-Metallicity Stars and Galaxies Across Cosmic Time</i>, Space Telescope Science Institute, Baltimore, MD, May&nbsp;2026, <a href="https://youtu.be/LrXNFP_NMP0?t=7110">Video</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>BerkeleyLab Undergraduate Researchers (BLUR) Poster Session</i>, Lawrence Berkeley National Laboratory, Berkeley, CA, May&nbsp;2022, <a href="https://drive.google.com/file/d/1xZfcY1qph5UihVu_LhX-0JBN_Vz0GCwD/view?usp=sharing">Poster</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Science Undergraduate Laboratory Internship (SULI) Poster Session</i>, Fermi National Accelerator Laboratory, Batavia, IL, December&nbsp;2021, <a href="https://drive.google.com/file/d/1N6gzkKZhJ5ys09r0dTMGPrxB3Cuptzy0/view?usp=sharing">Poster</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Berkeley Physics Undergraduate Research Scholars (BPURS) Symposium</i>, UC Berkeley, Berkeley, CA, May&nbsp;2021, <a href="https://drive.google.com/file/d/1XuXI_SQHKejJCku6RJHtCKTVew9w3axV/view?usp=sharing">Poster</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Berkeley Physics Undergraduate Poster Session (Cal Week in Physics)</i>, UC Berkeley, Berkeley, CA, April&nbsp;2021, <a href="https://drive.google.com/file/d/1ejWBRnPjzBgQR41w0EHyMGNtApU0ENq4/view?usp=sharing">Poster</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Science Undergraduate Laboratory Internship (SULI) Poster Session</i>, Fermi National Accelerator Laboratory, Batavia, IL, August&nbsp;2020, <a href="https://drive.google.com/file/d/1nKGlg7HyUcKixctRa59Tt69s8TmLjG-P/view?usp=sharing">Poster</a>.</span></div></li>
+<li><div class="cv-row"><span class="cv-what"><i>Undergraduate Physics Symposium</i>, UC Berkeley, Berkeley, CA, 2018, <a href="https://drive.google.com/file/d/18AW06Ywywsk3P1AyXzOskSAr6hfvv9An/view?usp=sharing">Poster</a>.</span></div></li>
+</ul>
+      </section>
+      <section class="cv-sec" id="c-observing">
+        <h2 class="cv-h">Observing</h2>
+<h3 class="cv-sub">Observing Time Awarded as Principal Investigator</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Magellan/Baade IMACS: 7.5 nights (2025B, 2026A, 2026B)</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Magellan/Clay MIKE: 2 nights (2026A, 2026B)</span></div></li>
+</ul>
+<h3 class="cv-sub">Co-Investigator on Awarded Programs</h3>
+<div class="cv-refs">
+<ul class="refs" data-keys="Fuller_2026_HST18372 2025hst..prop18107J 2025hst..prop18039L 2024hst..prop17803J 2024hst..prop17800J">
+  <li>Fuller, E., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2026, <i>HST snapshot survey for a three-fold increase in UV obscured quasar spectra to constrain drivers of AGN feedback</i>, SNAP, 100 orbits.</li>
+  <li>Johnson, S., Chen, H.-W., Qu, Z., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2025, <i>Baryonic Escape, Abundances, and Thermodynamics in Cosmic Ecosystems (BEATriCE)</i>, GO, 70 orbits.
+              <a href="https://scixplorer.org/abs/2025hst..prop18107J/abstract">SciX</a></li>
+  <li>Liu, W., Johnson, S., Boettcher, E., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2025, <i>Confirming and characterizing a fast, cool inflow toward a luminous quasar at <i>z</i>&nbsp;=&nbsp;0.78</i>, GO, 9 orbits.
+              <a href="https://scixplorer.org/abs/2025hst..prop18039L/abstract">SciX</a></li>
+  <li>Johnson, S., Boettcher, E., Chen, H.-W., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>The first multi-phase survey of the circumgalactic medium of quasar hosts at <i>z</i>&nbsp;&lt;&nbsp;1</i>, GO, 51 orbits.
+              <a href="https://scixplorer.org/abs/2024hst..prop17803J/abstract">SciX</a></li>
+  <li>Johnson, S., Gaspari, M., Greene, J.&nbsp;E., et&nbsp;al. (incl.&nbsp;<b>Mishra,&nbsp;N.</b>) 2024, <i>Diagnostics of AGN feedback with the first UV atlas of obscured quasars</i>, SNAP, 147 orbits.
+              <a href="https://scixplorer.org/abs/2024hst..prop17800J/abstract">SciX</a></li>
+</ul>
+</div>
+<h3 class="cv-sub">Total Observing Experience</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Magellan/Baade IMACS: 18.5 nights (incl. 11 on programs led by S. Johnson)</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Magellan/Clay MIKE: 4 nights (incl. 2 on programs led by S. Johnson)</span></div></li>
+</ul>
+      </section>
+      <section class="cv-sec" id="c-awards">
+        <h2 class="cv-h">Awards &amp; Grants</h2>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Rackham Graduate School Research Grant</span><span class="cv-date">2024, 2026</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Rackham Graduate School Travel Grant</span><span class="cv-date">2024, 2025, 2026</span></div></li>
+<li><div class="cv-row"><span class="cv-what">NSF Graduate Research Fellowship, Honorable Mention</span><span class="cv-date">2022, 2024</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Berkeley Lab Undergraduate Research (BLUR) Grant</span><span class="cv-date">2022</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Science Undergraduate Laboratory Internship (SULI), Fermilab</span><span class="cv-date">2020, 2021</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Berkeley Physics Undergraduate Research Scholar (BPURS), UC Berkeley</span><span class="cv-date">2019, 2020, 2021</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Clark Scholar</span><span class="cv-date">2016</span></div></li>
+</ul>
+      </section>
+      <section class="cv-sec" id="c-teaching">
+        <h2 class="cv-h">Teaching</h2>
+<h3 class="cv-sub">University of Michigan</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Graduate Student Instructor, ASTRO 102: Introductory Astronomy</span><span class="cv-date">Winter 2023, Fall 2023</span></div></li>
+</ul>
+<h3 class="cv-sub">UC Berkeley</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Student Facilitator, Physics 98 DeCal: Lasers for Everyone</span><span class="cv-date">Spring 2021</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Undergraduate Student Instructor, Astronomy C10: Introduction to General Astronomy</span><span class="cv-date">Fall 2020</span></div></li>
+</ul>
+      </section>
+      <section class="cv-sec" id="c-service">
+        <h2 class="cv-h">Service</h2>
+<h3 class="cv-sub">University of Michigan</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Graduate Student Member, Magellan/MDM Time Allocation Committee</span><span class="cv-date">2026A, 2027A</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Graduate Student Member, Astronomy Graduate Admissions Committee (Core)</span><span class="cv-date">2026–2027</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Organizer, Galaxies Group weekly seminar and journal club, Department of Astronomy</span><span class="cv-date">2023–2026</span></div></li>
+</ul>
+      </section>
+      <section class="cv-sec" id="c-outreach">
+        <h2 class="cv-h">Outreach</h2>
+<h3 class="cv-sub">University of Michigan</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Founding Member, Senior Center Astronomy Outreach, Department of Astronomy</span><span class="cv-date">2024–present</span></div></li>
+<li><div class="cv-row"><span class="cv-what">Physical Sciences Division Representative, Rackham Student Government</span><span class="cv-date">2025–2026</span></div></li>
+</ul>
+<h3 class="cv-sub">UC Berkeley</h3>
+<ul class="cv-list">
+<li><div class="cv-row"><span class="cv-what">Founder and Coordinator, Undergraduate Research Fair, Department of Physics</span><span class="cv-date">2020–2021</span></div><div class="cv-note"><i>Matches undergraduates with faculty research groups; now a recurring department event.</i></div></li>
+<li><div class="cv-row"><span class="cv-what">Instructor, Splash high school program: “An Introduction to Dark Matter Physics”</span><span class="cv-date">2020</span></div></li>
+</ul>
+      </section>
+    </main>
+    <!-- CV:END -->
+    <!-- VIEW:cv:END -->
+  </body>
+  
+ 
+</html>
