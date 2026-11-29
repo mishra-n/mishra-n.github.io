@@ -41,9 +41,15 @@
   function fade(el, frames, opts) {
     return el.animate(frames, Object.assign({ easing: EASE, fill: "both" }, opts));
   }
-  // resolve when an animation ends, or after its duration if the page is not painting
+  // resolve when an animation ends.  The fallback timer (for a page that is not painting, e.g. a
+  // background tab) restarts once the animation has really started, so a slow first frame (a big
+  // view drawn for the first time, images decoding) can't end a flight before it lands.
   function done(anim, ms) {
-    return Promise.race([anim.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms + 60))]);
+    return new Promise((resolve) => {
+      let timer = setTimeout(resolve, ms + 1500);
+      anim.ready.then(() => { clearTimeout(timer); timer = setTimeout(resolve, ms + 60); }, () => {});
+      anim.finished.then(resolve, resolve);
+    });
   }
   function clearAnims(el) {
     el.getAnimations().forEach((a) => a.cancel());
@@ -71,7 +77,8 @@
   const homeRule = () => ruleAt(iconList, "top");
   function contentsRule(t) {
     // the contents' rule, or the sidebar's title rule once the contents have docked there
-    const docked = body.classList.contains("toc-docked");
+    // (phones have no sidebar title: always the contents' rule, the same choice as contentsOf())
+    const docked = body.classList.contains("toc-docked") && !narrow.matches;
     return (!docked && ruleAt(t.hero.querySelector(".toc-heading"), "bottom")) ||
       (narrow.matches ? null : ruleAt(t.side.querySelector(".nav-title"), "bottom"));
   }
@@ -147,7 +154,7 @@
     hero.innerHTML =
       '<div class="toc-inner">' +
       `<h1 class="toc-title">${title}</h1>` +
-      '<p class="toc-byline"><a href="./" class="toc-home">Nishant Mishra</a></p>' +
+      '<p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>' +
       '<h2 class="toc-heading">Contents</h2>' +
       '<div class="toc-lists"></div>' +
       "</div>";
@@ -155,7 +162,14 @@
     side.querySelectorAll(":scope > .nav-part, :scope > .nav-list").forEach((el) => heroLists.appendChild(el.cloneNode(true)));
     article.parentNode.insertBefore(hero, article);
     const links = Array.from(side.querySelectorAll('.nav-list a[href^="#"]'));
+    // the hairline under "Contents": while the block docks, one line slides and shortens from the
+    // contents' rule to the sidebar's (the two real borders are hidden meanwhile)
+    const rule = document.createElement("div");
+    rule.className = "rule-fly";
+    rule.style.display = "none";
+    body.appendChild(rule);
     return {
+      rule,
       view, side, article, hero, heroLists, links,
       // elements that fly between the two lists: headings, part labels and every entry, in order
       sideFly: [side.querySelector(".nav-title")].concat(
@@ -185,14 +199,19 @@
       el.style.opacity = "";
     });
     t.side.style.overflow = "";
+    t.rule.style.display = "none";
+    t.heroFly[0].style.borderBottomColor = t.sideFly[0].style.borderBottomColor = "";
   }
   function measure() {
     const t = activeToc();
     if (!t) return;
     clearDockStyles(t);
     const y = window.scrollY;
+    const hr = t.heroFly[0].getBoundingClientRect(), sr = t.sideFly[0].getBoundingClientRect();
     t.geo = {
       range: Math.max(1, t.hero.offsetHeight * 0.55),
+      // the two hairlines: contents' in document position, sidebar's in viewport position (fixed)
+      rule: { hh: hr.height, hw: hr.width, sw: sr.width },
       pairs: t.heroFly.map((h, i) => {
         const s = t.sideFly[i];
         const hr = h.getBoundingClientRect(), sr = s.getBoundingClientRect();
@@ -215,6 +234,7 @@
     t.lastE = e;
     body.classList.toggle("toc-docked", e > 0.98);
     if (narrow.matches) {
+      t.rule.style.display = "none";
       // phones: the top bar slides down with the scroll
       side.style.transform = e < 1 ? `translateY(${(-100 * (1 - e)).toFixed(2)}%)` : "";
       side.style.opacity = String(e);
@@ -237,6 +257,21 @@
       s.style.transform = e < 1 ? `translate(${(-dx * (1 - e)).toFixed(1)}px, ${(yy - sy).toFixed(1)}px) scale(${(k + (1 - k) * e).toFixed(4)})` : "";
       s.style.opacity = String(f);
     });
+    // the hairline under "Contents" moves as one line, on the same path as the entries
+    const R = t.geo.rule, heading = t.heroFly[0], title = t.sideFly[0];
+    if (e > 0 && e < 1) {
+      // it stays on the bottom edge of the moving "Contents" heading (the first pair), as the
+      // heading's own border would, while its length goes from the contents' width to the sidebar's
+      const p0 = t.geo.pairs[0], nat0 = p0.hy - y;
+      const top = Math.max(p0.sy, nat0 + (p0.sy - nat0) * e), scale = 1 + (1 / p0.k - 1) * e;
+      t.rule.style.display = "block";
+      t.rule.style.width = (R.hw + (R.sw - R.hw) * e).toFixed(1) + "px";
+      t.rule.style.transform = `translate(${(p0.hx + (p0.sx - p0.hx) * e).toFixed(1)}px, ${(top + R.hh * scale - 0.6).toFixed(1)}px)`;
+      heading.style.borderBottomColor = title.style.borderBottomColor = "transparent";
+    } else {
+      t.rule.style.display = "none";
+      heading.style.borderBottomColor = title.style.borderBottomColor = "";
+    }
     t.heroOnly.forEach((el) => (el.style.opacity = String(1 - e)));
     t.sideOnly.forEach((el) => (el.style.opacity = String(e)));
   }
@@ -277,6 +312,13 @@
     if (parseFloat(getComputedStyle(el).opacity) < 0.5) return null;
     return r;
   }
+  // the box of the word itself (a heading's box can be much wider than its text, e.g. "Contents")
+  function wordRect(el) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    return r.width ? r : el.getBoundingClientRect();
+  }
   function wordCopy(el, r, color) {
     const cs = getComputedStyle(el);
     const c = document.createElement("span");
@@ -306,8 +348,8 @@
   }
   // keep: the original stays in place (a header word) while its copy flies off
   function liftWord(from, keep) {
-    const r = visibleRect(from);
-    if (!r) return null;
+    if (!visibleRect(from)) return null;
+    const r = wordRect(from);
     const f = { from: keep ? null : from, keepFrom: keep ? from : null, held: [], r, a: wordCopy(from, r), b: null, to: null, px: fontPx(from) };
     if (keep) from.style.opacity = "0"; // until the copy leaves (see landWord)
     else from.style.visibility = "hidden";
@@ -320,7 +362,7 @@
     if (!f) return;
     const o = opt || {};
     const end = () => { if (my === token) endFlight(f); };
-    const t = visibleRect(to);
+    const t = visibleRect(to) && wordRect(to);
     if (!t) {
       if (f.keepFrom) f.keepFrom.style.opacity = "";
       done(fade(f.a, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 }), 260).then(end);
@@ -551,11 +593,28 @@
     body.classList.remove("away", name);
     VIEWS[name].hidden();
   }
-  // the new view's text fades in; the byline waits until the title has passed through it
-  function fadeInView(v) {
-    v.fadeIn().forEach((el, i) => fade(el, [{ opacity: 0 }, { opacity: 1 }], el.classList.contains("toc-byline")
-      ? { duration: 380, delay: 560, fill: "backwards" }
-      : { duration: 520, delay: 160 + Math.min(i, 3) * 40, fill: "backwards" }));
+  // the new view's text fades in; the byline waits until the title has passed through it.
+  // skip: elements that arrive as flying words instead (and anything that holds them)
+  function fadeInView(v, skip) {
+    const away = (skip || []).filter(Boolean);
+    v.fadeIn().filter((el) => el && !away.some((s) => el === s || el.contains(s)))
+      .forEach((el, i) => fade(el, [{ opacity: 0 }, { opacity: 1 }], el.classList.contains("toc-byline")
+        ? { duration: 380, delay: 560, fill: "backwards" }
+        : { duration: 520, delay: 160 + Math.min(i, 3) * 40, fill: "backwards" }));
+  }
+  /* words every view has, which travel from one view to the next instead of fading: the
+     "Nishant Mishra" byline under each title (the home page's name) and the "Contents" heading
+     (the contents block's, or the sidebar's once it has docked) */
+  const homeName = content.querySelector("h1");
+  function bylineOf(name) {
+    if (TOCS[name]) return TOCS[name].hero.querySelector(".toc-home");
+    const el = name && $(VIEW_EL[name]);
+    return el ? el.querySelector(".toc-byline .toc-home") : null;
+  }
+  function contentsOf(name) {
+    const t = TOCS[name];
+    if (!t) return null;
+    return body.classList.contains("toc-docked") && !narrow.matches ? t.side.querySelector(".nav-title") : t.hero.querySelector(".toc-heading");
   }
 
   async function enter(animate, hash) {
@@ -587,8 +646,11 @@
       // clicked header word grows into the new title, and the contents' rule moves across
       stopWord();
       resetNav();
+      applyDock(); // the docking state of this very scroll position (it is otherwise set on the next frame)
       const oldTitle = liftWord(VIEWS[cur].title);
       const newTitle = liftWord(navLink[name], true);
+      const byline = liftWord(bylineOf(cur));
+      const heading = liftWord(contentsOf(cur));
       liftRule(VIEWS[cur].rule());
       await Promise.all(VIEWS[cur].parts().map((el) => done(fade(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }), 200)));
       if (my !== token) return;
@@ -596,10 +658,13 @@
       body.classList.remove(cur);
       VIEWS[cur].hidden();
       show(name, hash);
-      fadeInView(v);
+      const toByline = byline && bylineOf(name), toHeading = heading && contentsOf(name);
+      fadeInView(v, [toByline, toHeading]);
       flyTo(v.rule(), my);
       landWord(oldTitle, navLink[cur], my, { keep: true, color: linkColor() });
       landWord(newTitle, v.title, my);
+      landWord(byline, toByline, my);
+      landWord(heading, toHeading, my); // fades away if the new view has no contents block
       return;
     }
     // from the home page: the clicked word grows into the title, the link line shrinks into the header
@@ -616,6 +681,7 @@
     } else body.classList.remove("nav-live");
     liftRule(homeRule());
     const word = liftWord(v.link);
+    const byline = liftWord(homeName); // the home page's name becomes the byline
     await done(fade(content, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-10px)" }], { duration: 220 }), 220);
     if (my !== token) return;
     show(name, hash);
@@ -623,9 +689,11 @@
     flipIcons(first);
     resetRail();
     growRail();
-    fadeInView(v);
+    const toByline = byline && bylineOf(name);
+    fadeInView(v, [toByline]);
     flyTo(v.rule(), my);
     landWord(word, v.title, my);
+    landWord(byline, toByline, my);
     if (!line) {
       fade(sitenav, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 160, fill: "backwards" });
       return;
@@ -653,10 +721,12 @@
     }
     stopWord();
     resetNav();
+    applyDock();
     const first = rects();
     const navShown = !!visibleRect(sitenav);
     liftRule(v.rule());
     const word = liftWord(v.title);
+    const byline = liftWord(bylineOf(cur)); // the byline grows back into the home page's name
     shrinkRail();
     const parts = navShown ? v.parts() : v.parts().concat(sitenav);
     await Promise.all(parts.map((el) => done(fade(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }), 200)));
@@ -674,6 +744,7 @@
     flipIcons(first);
     flyTo(homeRule(), my);
     landWord(word, v.link, my);
+    landWord(byline, homeName, my);
     if (line && word && word.b) navLink[cur].animate(HAND_OUT, { duration: 620, easing: EASE, fill: "both" });
     fade(content, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
       { duration: 440, delay: 140, fill: "backwards" });

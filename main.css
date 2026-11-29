@@ -527,58 +527,6 @@ ul.refs { list-style: none; padding: 0; margin: 0; }
 #p-other ul.refs { font-size: .88rem; line-height: 1.4; }
 #p-other p.label { font-size: .95rem; margin-top: 1rem; }
 
-/* ---------- narrow screens: list becomes a bar, icons go to the bottom ---------- */
-@media (max-width: 860px) {
-    body.away { display: flex; flex-direction: column; }
-    body.viz #viz , body.cv #cv, body.sw #sw{ order: 2; margin: 0; padding: .5rem 16px 2rem; }
-    body.away #sitenav, body.nav-live #sitenav { top: .7rem; left: 16px; }
-    body.away:not(.nav-live) #sitenav { position: absolute; }   /* scrolls away; the bar takes over */
-    body.research #projects, body.viz #viz-nav , body.cv #cv-nav{ padding-top: .45rem; }
-    .viz-item figcaption { text-align: left; }
-    body.research #projects, body.viz #viz-nav , body.cv #cv-nav{
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: auto;
-        width: auto;
-        display: flex;
-        align-items: center;
-        gap: .9rem;
-        padding: .45rem 16px;
-        overflow-x: auto;
-        white-space: nowrap;
-        background: var(--paper);
-        border-bottom: .6px solid var(--rule);
-    }
-    #projects .home-link span, #viz-nav .home-link span, #cv-nav .home-link span, #projects .nav-title, #viz-nav .nav-title, #cv-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #cv-nav .nav-part, #projects .nav-list ol, #viz-nav .nav-list ol , #cv-nav .nav-list ol{ display: none; }
-    .avatar-small { width: 2rem; height: 2rem; }
-    #projects .nav-list, #viz-nav .nav-list , #cv-nav .nav-list{ display: flex; gap: .9rem; }
-    #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{ padding: .2rem 0 .2rem 1.1em; }
-    #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a , #cv-nav .nav-unnumbered a{ padding-left: 0; }
-    body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{ order: 1; margin-right: 0; min-height: 92vh; padding: 2.5rem 16px; }
-    #toc-hero .toc-lists, #viz-hero .toc-lists , #cv-hero .toc-lists{ font-size: 1.05rem; }
-    .toc-title { font-size: 2.1rem; }
-    .toc-heading { font-size: 1.15rem; }
-    body.research #article { order: 2; margin: 0; padding: .5rem 16px 2rem; }
-    body.away .icons {
-        order: 3;
-        position: static;
-        transform: none;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: .7em 1em;
-        margin: 0 auto 2rem;
-        padding: 1rem 16px 0;
-        max-width: calc(5 * 1.2em + 4 * 1em + 32px);
-        border-top: .6px solid var(--rule);
-    }
-    body.away .icons .rail-line, body.away .icons .rail-dot { display: none; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-    .lede, .prose p, .cap { text-align: left; }
-    .project, .sub, .viz-item, .sw-item { scroll-margin-top: 3.6rem; }
-}
 
 sup, sub { line-height: 0; }
 
@@ -700,8 +648,12 @@ body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{
     padding: 3rem 16px;
 }
 .toc-inner { width: 100%; max-width: 38rem; }
-.toc-title { font-size: 2.7rem; font-weight: 400; text-align: center; margin: 0 0 .25rem; line-height: 1.2; }
-.toc-byline { text-align: center; margin: 0 0 2.8rem; font-variant: small-caps; letter-spacing: .05em; font-size: 1.2rem; }
+/* page titles in the same small caps as the home page's links and the header's tabs, so a word
+   flying between them only changes size */
+.toc-title { font-size: 2.7rem; font-weight: 400; font-variant: small-caps; letter-spacing: .06em; text-align: center; margin: 0 0 .25rem; line-height: 1.2; }
+/* the byline is the home page's name, smaller, in the same face (so it can fly between them
+   as one word); like \author under \maketitle */
+.toc-byline { text-align: center; margin: 0 0 2.8rem; font-size: 1.25rem; }
 .toc-byline a { color: var(--ink-2); }
 .toc-heading {
     font-size: 1.4rem;
@@ -871,4 +823,63 @@ ul.cv-list:has(.cv-date) { padding-left: 0; }
         z-index: 5;
         pointer-events: none;
     }
+}
+
+/* ---------- narrow screens: list becomes a bar, icons go to the bottom ----------
+   Kept at the end of the file so these overrides win over the rules above (same specificity). */
+@media (max-width: 860px) {
+    body.away { display: flex; flex-direction: column; }
+    body.viz #viz , body.cv #cv, body.sw #sw{ order: 2; margin: 0; padding: .5rem 16px 2rem; }
+    body.away #sitenav, body.nav-live #sitenav { top: .7rem; left: 16px; }
+    body.away:not(.nav-live) #sitenav { position: absolute; }   /* scrolls away; the bar takes over */
+    body.research #projects, body.viz #viz-nav , body.cv #cv-nav{ padding-top: .45rem; }
+    .viz-item figcaption { text-align: left; }
+    body.research #projects, body.viz #viz-nav , body.cv #cv-nav{
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: auto;
+        width: auto;
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        padding: .45rem 16px;
+        overflow-x: auto;
+        white-space: nowrap;
+        background: var(--paper);
+        border-bottom: .6px solid var(--rule);
+    }
+    #projects .home-link span, #viz-nav .home-link span, #cv-nav .home-link span, #projects .nav-title, #viz-nav .nav-title, #cv-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #cv-nav .nav-part, #projects .nav-list ol, #viz-nav .nav-list ol , #cv-nav .nav-list ol{ display: none; }
+    .avatar-small { width: 2rem; height: 2rem; }
+    #projects .nav-list, #viz-nav .nav-list , #cv-nav .nav-list{ display: flex; gap: .9rem; }
+    #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{ padding: .2rem 0 .2rem 1.1em; }
+    #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a , #cv-nav .nav-unnumbered a{ padding-left: 0; }
+    body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{ order: 1; margin-right: 0; min-height: 92vh; padding: 2.5rem 16px; }
+    #toc-hero .toc-lists, #viz-hero .toc-lists , #cv-hero .toc-lists{ font-size: 1.05rem; }
+    .toc-title { font-size: 2.1rem; }
+    .toc-heading { font-size: 1.15rem; }
+    body.research #article { order: 2; margin: 0; padding: .5rem 16px 2rem; }
+    body.away .icons {
+        order: 3;
+        position: static;
+        transform: none;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .7em 1em;
+        margin: 0 auto 2rem;
+        padding: 1rem 16px 0;
+        max-width: calc(5 * 1.2em + 4 * 1em + 32px);
+        border-top: .6px solid var(--rule);
+    }
+    body.away .icons .rail-line, body.away .icons .rail-dot { display: none; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+    .lede, .prose p, .cap { text-align: left; }
+    .project, .sub, .viz-item, .sw-item { scroll-margin-top: 3.6rem; }
+    /* the header and the home page's link line shrink with the screen so they stay on one line
+       (both are set in em, so the line still lays exactly over the header in the transition) */
+    body.away #sitenav, body.nav-live #sitenav { font-size: min(.8rem, 3.05vw); }
+    #content .more { font-size: min(1.12em, 3.6vw); }
+    body.sw #sw { padding-top: 3.4rem; }   /* the software title clears the header */
 }

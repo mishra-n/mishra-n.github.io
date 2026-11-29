@@ -15,7 +15,7 @@ In each page only that view is real content.  The other views are wrapped in
 <template data-view="..."> (inert, not rendered or indexed); research.js mounts one the first
 time it is opened, so moving between views keeps the animated transitions.  Each page gets its
 own <title>, description, canonical address and Open Graph tags; the home page also gets JSON-LD
-(Person + WebSite).  Relative links get a ../ prefix in the pages one folder down.
+(Person + WebSite).  Relative links are written from the site root (see rootify).
 Also writes sitemap.xml and robots.txt.
 """
 import datetime
@@ -108,16 +108,22 @@ def head_tags(page):
     return "\n    ".join(tags)
 
 
-def prefix_relative(doc, prefix):
-    """add `prefix` to relative URLs in src/href/srcset/poster/data-poster-dark attributes."""
+def rootify(doc):
+    """write relative URLs in src/href/srcset/poster/data-poster-dark attributes from the site root
+    ("figures/x.png" -> "/figures/x.png", "./" -> "/").  Moving between views changes the address
+    with history.pushState, and a relative URL in a view mounted after that would be read against
+    the new address (/research/figures/x.png), so every page uses root URLs."""
+    def one(v):
+        v = v.strip()
+        if not v or v.startswith(ABS):
+            return v
+        return "/" + (v[2:] if v.startswith("./") else v)
     def fix(m):
         attr, val = m.group(1), m.group(2)
-        if val.startswith(ABS) or not val:
-            return m.group(0)
         if attr == "srcset":
-            val = ", ".join(prefix + v.strip() if not v.strip().startswith(ABS) else v.strip() for v in val.split(","))
+            val = ", ".join(one(v) for v in val.split(","))
         else:
-            val = prefix + val
+            val = one(val)
         return f'{attr}="{val}"'
     return re.sub(r'\b(src|href|srcset|poster|data-poster-dark)="([^"]*)"', fix, doc)
 
@@ -136,10 +142,7 @@ def build_page(src, page):
             doc = pat.sub(lambda m: m.group(1), doc, count=1)
         else:
             doc = pat.sub(lambda m: f'    <template data-view="{v}">\n{m.group(1)}    </template>\n', doc, count=1)
-    depth = page["out"].count("/")
-    if depth:
-        doc = prefix_relative(doc, "../" * depth)
-    return doc
+    return rootify(doc)
 
 
 def main():

@@ -12,8 +12,8 @@ Observing, Awards & Grants, Teaching, Service, Outreach) and writes, between the
 
 Publications and HST programs are written as <ul class="refs" data-keys="..."> lists, so
 tools/make_refs.py fills them from publications.bib (same format as the research page).
-Lines commented out with % are skipped.  The phone number and street address in the PDF's
-header are left out of the web page on purpose; the e-mail address is kept.
+Lines commented out with % are skipped.  The contact block in the PDF's header (phone, street
+address, e-mail) is left out of the web page on purpose.
 """
 import html
 import os
@@ -25,7 +25,6 @@ REPO = os.path.dirname(HERE)
 TEX = os.environ.get("TEX", os.path.join(os.path.dirname(os.path.dirname(REPO)), "CV", "cv_4.tex"))
 SITE = os.path.join(HERE, "site.html")
 PDF = "/CV_2026.pdf"
-EMAIL = "mishran@umich.edu"
 
 sys.path.insert(0, HERE)
 from make_refs import ACCENTS  # noqa: E402
@@ -233,7 +232,7 @@ def build():
         <img src="image.jpg" alt="" class="avatar-small" />
         <span>Nishant Mishra</span>
       </a>
-      <h2 class="nav-title">CV</h2>
+      <h2 class="nav-title">Contents</h2>
       <ol class="nav-list nav-unnumbered">
 {chr(10).join(nav)}
       </ol>
@@ -245,7 +244,7 @@ def build():
         <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
       </header>
       <p class="cv-top"><a class="cv-pdf" href="{PDF}"><i class="fas fa-file-pdf" aria-hidden="true"></i>Download the PDF</a></p>
-      <p class="cv-meta"><a href="mailto:{EMAIL}">{EMAIL}</a>{'<span class="sep" aria-hidden="true">·</span>Last updated ' + html.escape(updated) if updated else ""}</p>
+{'      <p class="cv-meta">Last updated ' + html.escape(updated) + '</p>' if updated else ""}
 {chr(10).join(main)}
     </main>
     <!-- CV:END -->'''
