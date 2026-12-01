@@ -8,6 +8,18 @@
   src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2") format("woff2"); }
 @font-face { font-family: "CMU Serif"; font-style: italic; font-weight: 700; font-display: swap;
   src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-italic.woff2") format("woff2"); }
+/* Stand-ins while Computer Modern loads: Times New Roman (Liberation Serif on Linux) scaled and
+   given CMU Serif's ascent and descent (measured in Chrome), so text wraps into the same lines and
+   nothing moves when the real font arrives. */
+@font-face { font-family: "CMU Serif fallback"; font-style: normal; font-weight: 400;
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif");
+  size-adjust: 109.5%; ascent-override: 84.9%; descent-override: 22.8%; line-gap-override: 0%; }
+@font-face { font-family: "CMU Serif fallback"; font-style: italic; font-weight: 400;
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("LiberationSerif-Italic");
+  size-adjust: 108.5%; ascent-override: 85.7%; descent-override: 23%; line-gap-override: 0%; }
+@font-face { font-family: "CMU Serif fallback"; font-style: normal; font-weight: 700;
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold");
+  size-adjust: 119.1%; ascent-override: 79%; descent-override: 26%; line-gap-override: 0%; }
 /* Computer Modern Typewriter (LaTeX's \texttt), for software names in running text */
 @font-face { font-family: "CMU Typewriter Text"; font-style: normal; font-weight: 400; font-display: swap;
   src: url("https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-typewriter-text-500-roman.woff2") format("woff2"); }
@@ -21,7 +33,7 @@
     --rule: #000;
     --paper: #fff;
     --link: #1f3f8f;          /* hyperref-style dark blue */
-    --serif: "CMU Serif", "Latin Modern Roman", "Computer Modern Serif", "Times New Roman", serif;
+    --serif: "CMU Serif", "CMU Serif fallback", "Latin Modern Roman", "Computer Modern Serif", "Times New Roman", serif;
     color-scheme: light dark;
 }
 
@@ -266,7 +278,7 @@ body.away .icons .rail-dot {
 }
 .home-link { display: flex; align-items: center; gap: .65rem; color: var(--ink); }
 .home-link:hover { text-decoration: none; color: var(--link); }
-.home-link span { font-variant: small-caps; letter-spacing: .04em; font-size: 1.08rem; }
+.home-link span { font-size: 1.08rem; }   /* set like the byline and the home page's name, so the name flies between them as one word */
 .avatar-small { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: .6px solid var(--rule); object-fit: cover; }
 
 .nav-title {
@@ -607,13 +619,18 @@ body.away #sitenav, body.nav-live #sitenav {
     transform-origin: 0 0;
     font-variant: small-caps;
     letter-spacing: .06em;
-    font-size: .8rem;
+    font-size: .95rem;
     line-height: 1.3;
 }
 #sitenav a { color: var(--link); transition: color .3s; }
 #sitenav a[aria-current] { color: var(--ink); cursor: default; }
 #sitenav a[aria-current]:hover { text-decoration: none; }
 #sitenav .sep { margin: 0 .6em; color: var(--ink-3); }
+/* the CV's PDF: an icon right after "CV" in the header and in the home page's link line, set the
+   same way in both (in em) so the line still lays exactly over the header in the transition */
+.cv-dl { margin-left: .42em; font-size: 1em; }
+.cv-dl:hover, .cv-dl:focus-visible { text-decoration: none; opacity: .7; }
+.side-dl { display: none; }   /* (phones: the PDF in the CV's top bar, once the header has scrolled away) */
 body.research #projects, body.viz #viz-nav , body.cv #cv-nav{ padding-top: 3.6rem; }   /* room for the header */
 
 /* ---------- visualizations view ---------- */
@@ -635,19 +652,50 @@ html.js #viz .viz-head , html.js #cv .viz-head{ display: none; }
 .viz-links { margin: .6rem 0 0; font-size: .9rem; color: var(--ink-3); }
 .viz-links .sep { margin: 0 .5em; }
 
-/* ---------- title block: large table of contents at the top of the research view ----------
-   Built by research.js from the sidebar's lists.  Until it scrolls away the sidebar is hidden;
-   then the entries shrink into the sidebar (body.toc-docked). */
+/* ---------- title block: large table of contents at the top of each view ----------
+   Built by research.js from the sidebar's lists.  The block is a runway one screen taller than
+   the window; its contents (.toc-inner) stay pinned on screen (sticky) while the page scrolls
+   through the runway, and research.js moves the title and entries into the sidebar in step with
+   the scroll (body.toc-docked at the end).  The text below starts rising into view over the last
+   part of the runway (the negative margin), as the entries finish docking. */
 #toc-hero, #viz-hero , #cv-hero{ display: none; }
-body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{
+html.js body.research #toc-hero, html.js body.viz #viz-hero , html.js body.cv #cv-hero{
+    --runway: max(100vh, 640px);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    min-height: 100vh;
+    height: calc(100vh + var(--runway));
     margin-right: var(--rail-r);
-    padding: 3rem 16px;
+    --lead: .35;
+    margin-bottom: calc(-1 * var(--lead) * var(--runway));
+    padding: 0 16px;
 }
 .toc-inner { width: 100%; max-width: 38rem; }
+/* the CV's PDF button, under the byline (it flies up onto the header's PDF icon) */
+.toc-pdf { text-align: center; margin: -1.3rem 0 2.6rem; }
+#cv-hero .toc-pdf .cv-pdf { transform-origin: 0 0; }
+#toc-hero .toc-inner, #viz-hero .toc-inner, #cv-hero .toc-inner {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 0;
+    z-index: 6;               /* above the fade band under the header, so the title lands on its word */
+    pointer-events: none;     /* (its box spans the window; only its contents take clicks) */
+}
+#toc-hero .toc-inner > *, #viz-hero .toc-inner > *, #cv-hero .toc-inner > * { pointer-events: auto; }
+#toc-hero .toc-title, #viz-hero .toc-title, #cv-hero .toc-title { pointer-events: none; }   /* it lies over the header once it has flown there */
+/* the byline's name flies into the sidebar's (research.js), so it takes transforms */
+#toc-hero .toc-home, #viz-hero .toc-home, #cv-hero .toc-home { display: inline-block; transform-origin: 0 0; }
+#projects .home-link span, #viz-nav .home-link span, #cv-nav .home-link span { transform-origin: 0 0; }
+/* the contents' entries, word by word (research.js splits them), each flying to its own place in
+   the sidebar's lines */
+.toc-lists .w { display: inline-block; white-space: pre; transform-origin: 0 0; }   /* (each holds its trailing space) */
+.toc-lists .no { transform-origin: 0 0; }
+.toc-lists a[aria-current="true"] { text-decoration: none; }
+.toc-lists a[aria-current="true"] .w { text-decoration: underline; text-decoration-thickness: .6px; text-underline-offset: .22em; }
 /* page titles in the same small caps as the home page's links and the header's tabs, so a word
    flying between them only changes size */
 .toc-title { font-size: 2.7rem; font-weight: 400; font-variant: small-caps; letter-spacing: .06em; text-align: center; margin: 0 0 .25rem; line-height: 1.2; }
@@ -670,20 +718,19 @@ body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{
 #toc-hero .nav-list ol a, #viz-hero .nav-list ol a , #cv-hero .nav-list ol a{ padding-left: 2.1em; }
 #toc-hero .nav-unnumbered a, #viz-hero .nav-unnumbered a , #cv-hero .nav-unnumbered a{ padding-left: 0; }
 #toc-hero .nav-unnumbered, #viz-hero .nav-unnumbered , #cv-hero .nav-unnumbered{ margin-top: .9rem; }
-/* The move from the contents to the sidebar follows the scroll: research.js sets transform and
-   opacity on these elements every frame (see applyDock).  Only the list that is fully shown takes
-   clicks. */
+/* The move from the contents to the sidebar follows the scroll: research.js attaches
+   scroll-driven animations of transform and opacity to these elements (see measure).  Only the
+   list that is fully shown takes clicks. */
 #toc-hero .toc-heading, #viz-hero .toc-heading, #cv-hero .toc-heading, #toc-hero .nav-part, #viz-hero .nav-part, #cv-hero .nav-part, #toc-hero .nav-list a, #viz-hero .nav-list a, #cv-hero .nav-list a,
 #projects .nav-title, #viz-nav .nav-title, #cv-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #cv-nav .nav-part, #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{
     transform-origin: 0 0;
-    will-change: transform, opacity;
 }
 html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav , html.js body.cv:not(.toc-docked) #cv-nav{ pointer-events: none; }
 @media (min-width: 861px) {   /* until the script runs: sidebar entries hidden at the top */
     html.js body.research:not(.toc-docked) #projects .nav-title, html.js body.viz:not(.toc-docked) #viz-nav .nav-title, html.js body.cv:not(.toc-docked) #cv-nav .nav-title,
     html.js body.research:not(.toc-docked) #projects .nav-part, html.js body.viz:not(.toc-docked) #viz-nav .nav-part, html.js body.cv:not(.toc-docked) #cv-nav .nav-part,
     html.js body.research:not(.toc-docked) #projects .nav-list a, html.js body.viz:not(.toc-docked) #viz-nav .nav-list a, html.js body.cv:not(.toc-docked) #cv-nav .nav-list a,
-    html.js body.research:not(.toc-docked) #projects .home-link, html.js body.viz:not(.toc-docked) #viz-nav .home-link , html.js body.cv:not(.toc-docked) #cv-nav .home-link{ opacity: 0; }
+    html.js body.research:not(.toc-docked) #projects .home-link > *, html.js body.viz:not(.toc-docked) #viz-nav .home-link > *, html.js body.cv:not(.toc-docked) #cv-nav .home-link > *{ opacity: 0; }
 }
 @media (max-width: 860px) {   /* phones: the bar sits above the screen until it slides in */
     html.js body.research:not(.toc-docked) #projects, html.js body.viz:not(.toc-docked) #viz-nav , html.js body.cv:not(.toc-docked) #cv-nav{ transform: translateY(-100%); }
@@ -855,9 +902,11 @@ ul.cv-list:has(.cv-date) { padding-left: 0; }
     #projects .nav-list, #viz-nav .nav-list , #cv-nav .nav-list{ display: flex; gap: .9rem; }
     #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{ padding: .2rem 0 .2rem 1.1em; }
     #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a , #cv-nav .nav-unnumbered a{ padding-left: 0; }
-    body.research #toc-hero, body.viz #viz-hero , body.cv #cv-hero{ order: 1; margin-right: 0; min-height: 92vh; padding: 2.5rem 16px; }
+    html.js body.research #toc-hero, html.js body.viz #viz-hero , html.js body.cv #cv-hero{ --runway: 70svh; --lead: .55; order: 1; margin-right: 0; height: calc(100svh + var(--runway)); }
+    #toc-hero .toc-inner, #viz-hero .toc-inner, #cv-hero .toc-inner { height: 100svh; padding: 2.5rem 0; z-index: auto; }
     #toc-hero .toc-lists, #viz-hero .toc-lists , #cv-hero .toc-lists{ font-size: 1.05rem; }
     .toc-title { font-size: 2.1rem; }
+    #cv-nav .side-dl { display: inline-block; margin: 0; padding: .2rem .1rem; font-size: 1.05rem; }
     .toc-heading { font-size: 1.15rem; }
     body.research #article { order: 2; margin: 0; padding: .5rem 16px 2rem; }
     body.away .icons {
@@ -879,7 +928,7 @@ ul.cv-list:has(.cv-date) { padding-left: 0; }
     .project, .sub, .viz-item, .sw-item { scroll-margin-top: 3.6rem; }
     /* the header and the home page's link line shrink with the screen so they stay on one line
        (both are set in em, so the line still lays exactly over the header in the transition) */
-    body.away #sitenav, body.nav-live #sitenav { font-size: min(.8rem, 3.05vw); }
-    #content .more { font-size: min(1.12em, 3.6vw); }
+    body.away #sitenav, body.nav-live #sitenav { font-size: min(.8rem, 2.88vw); }
+    #content .more { font-size: min(1.12em, 3.35vw); white-space: nowrap; }
     body.sw #sw { padding-top: 3.4rem; }   /* the software title clears the header */
 }

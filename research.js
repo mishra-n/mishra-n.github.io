@@ -71,7 +71,9 @@
     if (!el) return null;
     const r = el.getBoundingClientRect();
     if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return null;
-    if (parseFloat(getComputedStyle(el).opacity) < 0.5) return null;
+    let o = 1;
+    for (let e = el; e && e !== document.body; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity);
+    if (o < 0.5) return null;
     return { x: r.left, y: side === "top" ? r.top : r.bottom - 0.6, w: r.width, el, side };
   }
   const homeRule = () => ruleAt(iconList, "top");
@@ -149,18 +151,27 @@
      The research view (#projects -> #toc-hero) and the visualizations view (#viz-nav ->
      #viz-hero) each get one; only the open view's is ever measured or moved. */
   function makeToc(view, side, article, title, heroId) {
-    const hero = document.createElement("header");
-    hero.id = heroId;
-    hero.innerHTML =
-      '<div class="toc-inner">' +
-      `<h1 class="toc-title">${title}</h1>` +
-      '<p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>' +
-      '<h2 class="toc-heading">Contents</h2>' +
-      '<div class="toc-lists"></div>' +
-      "</div>";
+    // tools/make_pages.py writes the block into the pages (so the first paint is already final);
+    // it is only built here if a page comes without it
+    let hero = $(heroId);
+    if (!hero) {
+      hero = document.createElement("header");
+      hero.id = heroId;
+      hero.innerHTML =
+        '<div class="toc-inner">' +
+        `<h1 class="toc-title">${title}</h1>` +
+        '<p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>' +
+        '<h2 class="toc-heading">Contents</h2>' +
+        '<div class="toc-lists"></div>' +
+        "</div>";
+      const lists = hero.querySelector(".toc-lists");
+      side.querySelectorAll(":scope > .nav-part, :scope > .nav-list").forEach((el) => lists.appendChild(el.cloneNode(true)));
+      article.parentNode.insertBefore(hero, article);
+    }
     const heroLists = hero.querySelector(".toc-lists");
-    side.querySelectorAll(":scope > .nav-part, :scope > .nav-list").forEach((el) => heroLists.appendChild(el.cloneNode(true)));
-    article.parentNode.insertBefore(hero, article);
+    // each word of the contents' entries is its own box, so it can fly to its place in the
+    // sidebar's (narrower, wrapped) lines
+    heroLists.querySelectorAll(".nav-list a").forEach(splitWords);
     const links = Array.from(side.querySelectorAll('.nav-list a[href^="#"]'));
     // the hairline under "Contents": while the block docks, one line slides and shortens from the
     // contents' rule to the sidebar's (the two real borders are hidden meanwhile)
@@ -176,29 +187,163 @@
         Array.from(side.querySelectorAll(":scope > .nav-part, .nav-list a"))),
       heroFly: [hero.querySelector(".toc-heading")].concat(
         Array.from(heroLists.querySelectorAll(":scope > .nav-part, .nav-list a"))),
-      heroOnly: [hero.querySelector(".toc-title"), hero.querySelector(".toc-byline")],
-      sideOnly: [side.querySelector(".home-link")],
+      pin: hero.querySelector(".toc-inner"), // the part that stays on screen through the runway
+      title: hero.querySelector(".toc-title"),
+      byline: hero.querySelector(".toc-home"),
+      sideName: side.querySelector(".home-link span"),
+      avatar: side.querySelector(".home-link img"),
+      pdf: hero.querySelector(".toc-pdf .cv-pdf"), // (CV) the PDF button under the byline
+      anims: [], // the scroll-driven animations (see measure)
       heroLinks: Array.from(heroLists.querySelectorAll('.nav-list a[href^="#"]')),
       targets: links.map((a) => document.querySelector(a.hash)),
       geo: null,
-      lastE: -1,
     };
   }
   const TOCS = {}; // filled by setupView() for the views that have a contents block
   const activeToc = () => Object.values(TOCS).find((t) => body.classList.contains(t.view)) || null;
 
-  /* The move is tied to the scroll position, not to a timer: progress e goes 0 -> 1 over the
-     first ~55% of the title block's height.  Each contents element slides and shrinks toward its
-     place in the sidebar while fading out, and its sidebar twin travels the same path while
-     fading in, so scrolling back reverses it exactly.  Positions are cached by measure(). */
+  /* The move is tied to the scroll position, not to a timer.  The block is a runway one screen
+     taller than the window, and its contents stay pinned on screen (sticky, see main.css) while
+     the page scrolls through it; progress p goes 0 -> 1 over that runway, so scrolling back
+     reverses everything.  Over p:
+       0    -> 0.4   the title flies up onto its word in the header (greyed while it waits);
+       0    -> 0.38  "Nishant Mishra" flies onto the sidebar's name (the avatar fades in);
+       0.14 -> 0.45  (CV) the PDF button flies onto the header's PDF icon;
+       0.15 -> 1     "Contents", its rule and the entries fly into the sidebar as one block of
+                     text that reflows, every word onto its own place in the sidebar's lines.
+     Nothing cross-fades: each word is one box that moves and scales (its font grows or shrinks)
+     until it lies exactly on its twin, which then takes its place.  On phones the pinned contents
+     rise and fade while the top bar slides in.
+     The moves are Web Animations driven by the page's scroll (ScrollTimeline), so the browser
+     runs them in step with the scroll itself; without ScrollTimeline (or with reduced motion)
+     the same animations are paused and applyDock() sets their time from the scroll. */
   const fontPx = (el) => parseFloat(getComputedStyle(el).fontSize) || 16;
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const ENTRY_START = 0.15;
+  // the name goes first, leftward to the sidebar, so the CV's PDF button (under it) can then rise
+  // to the header without crossing it
+  const NAME_MOVE = [0, 0.38];
+  const PDF_MOVE = [0.14, 0.45]; // (CV) the PDF button's part of the runway
+  const SMOOTH = "cubic-bezier(.45, 0, .55, 1)"; // close to smoothstep
+  const pageTimeline = typeof ScrollTimeline === "function"
+    ? new ScrollTimeline({ source: document.scrollingElement || document.documentElement }) : null;
+  const tf = (dx, dy, k) => `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${k.toFixed(5)})`;
+  // words, split after hyphens too (the sidebar may break "disk-halo" across lines); in the
+  // contents each word box also holds the space after it, so an underline moves with its word
+  const TOKEN = /[^\s-]+-?|-+/g;
+  const TOKEN_SP = /(?:[^\s-]+-?|-+)\s*/g;
+  function splitWords(a) {
+    Array.from(a.childNodes).forEach((n) => {
+      if (n.nodeType !== 3) return;
+      const text = n.textContent, frag = document.createDocumentFragment();
+      let last = 0, m;
+      TOKEN_SP.lastIndex = 0;
+      while ((m = TOKEN_SP.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const w = document.createElement("span");
+        w.className = "w";
+        w.textContent = m[0];
+        frag.appendChild(w);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      a.replaceChild(frag, n);
+    });
+  }
+  // the box of a text's glyphs (not of its element)
+  function glyphs(node) {
+    const g = document.createRange();
+    g.selectNodeContents(node);
+    const rs = g.getClientRects();
+    return rs.length ? rs[0] : g.getBoundingClientRect();
+  }
+  // the glyph boxes of the same words in a plain (unsplit) entry, in order
+  function wordGlyphs(a) {
+    const out = [];
+    const no = a.querySelector(".no");
+    if (no) out.push(glyphs(no));
+    const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (no && no.contains(n)) continue;
+      let m;
+      TOKEN.lastIndex = 0;
+      while ((m = TOKEN.exec(n.textContent))) {
+        const g = document.createRange();
+        g.setStart(n, m.index);
+        g.setEnd(n, m.index + m[0].length);
+        const rs = g.getClientRects();
+        out.push(rs.length ? rs[0] : g.getBoundingClientRect());
+      }
+    }
+    return out;
+  }
+
+  // one move, over the part [a, b] of the runway
+  function addAnim(t, el, frames, a, b) {
+    if (!el) return;
+    const G = t.geo, start = G.y0 + a * G.runway, end = G.y0 + b * G.runway;
+    const live = !!pageTimeline && !reduce.matches;
+    // the motion eases (the first keyframe's easing)
+    if (!frames[0].easing) frames[0].easing = SMOOTH;
+    const opt = { fill: "both" };
+    const anim = live
+      ? el.animate(frames, Object.assign(opt, { timeline: pageTimeline, rangeStart: `${start.toFixed(1)}px`, rangeEnd: `${end.toFixed(1)}px` }))
+      : el.animate(frames, Object.assign(opt, { duration: 1000 }));
+    if (!live) anim.pause();
+    t.anims.push({ anim, start, end, live });
+  }
+  // a box at rest (box: its element's box, from: its glyphs) flies until its glyphs lie on `to`,
+  // scaled by k about the box's top-left corner
+  function fly(t, el, box, from, to, k, a, b) {
+    if (!el || !to) return;
+    const dx = to.left - box.left - (from.left - box.left) * k;
+    const dy = to.top - box.top - (from.top - box.top) * k;
+    addAnim(t, el, [{ transform: tf(0, 0, 1) }, { transform: tf(dx, dy, k) }], a, b);
+  }
+  /* The contents block ("Contents", the part labels and every word of every entry) moves into
+     the sidebar as one piece of text that reflows as it shrinks: the block moves and scales
+     along its heading's path, and each word keeps its place in it, scaled; the layout changes
+     from the contents' lines to the sidebar's (narrower, wrapped) ones once the block has shrunk
+     part of the way (so the opened-up block still fits the window), the vertical part first
+     (lines and entries open up together, so a word going down a line never meets the next
+     entry) and the horizontal part after (so it never cuts through the words that stay).  Each
+     word scales from its own size to its twin's.  The path is written out as keyframes. */
+  const smoothstep = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+  const DOWN = [0.4, 0.62], ACROSS = [0.58, 0.82]; // parts of the move for the two halves of the reflow
+  function flyBlock(t, units, K, a, b) {
+    units = units.filter((u) => u.to);
+    if (!units.length) return;
+    const A0 = units[0].from, A1 = units[0].to; // the heading: the block's anchor
+    const N = 20;
+    units.forEach((u) => {
+      const R0 = { x: u.from.left - A0.left, y: u.from.top - A0.top };
+      const R1 = { x: u.to.left - A1.left, y: u.to.top - A1.top };
+      // the reflow beyond plain scaling, in the contents' own size (it scales with the block)
+      const D = { x: R1.x / K - R0.x, y: R1.y / K - R0.y };
+      const ox = u.from.left - u.box.left, oy = u.from.top - u.box.top; // glyphs within the box
+      const frames = [];
+      for (let j = 0; j <= N; j++) {
+        const q = j / N, sq = smoothstep(q);
+        const KK = 1 + (K - 1) * sq, kk = 1 + (u.k - 1) * sq;
+        const sy = smoothstep((q - DOWN[0]) / (DOWN[1] - DOWN[0])), sx = smoothstep((q - ACROSS[0]) / (ACROSS[1] - ACROSS[0]));
+        const gx = A0.left + (A1.left - A0.left) * sq + (R0.x + D.x * sx) * KK;
+        const gy = A0.top + (A1.top - A0.top) * sq + (R0.y + D.y * sy) * KK;
+        frames.push({ offset: q, easing: "linear", transform: tf(gx - u.box.left - ox * kk, gy - u.box.top - oy * kk, kk) });
+      }
+      addAnim(t, u.el, frames, a, b);
+    });
+  }
+  // at the end of the move the twin underneath takes over (they coincide, so nothing changes)
+  function handOver(t, h, s, a, b) {
+    addAnim(t, h, [{ opacity: 1, easing: "step-end" }, { opacity: 0 }], a, b);
+    addAnim(t, s, [{ opacity: 0, easing: "step-end" }, { opacity: 1 }], a, b);
+  }
 
   function clearDockStyles(t) {
-    t.heroFly.concat(t.sideFly, t.heroOnly, t.sideOnly, [t.side]).forEach((el) => {
-      el.style.transform = "";
-      el.style.opacity = "";
-    });
-    t.side.style.overflow = "";
+    t.anims.forEach((x) => x.anim.cancel());
+    t.anims = [];
+    t.title.style.transformOrigin = "";
+    if (t.pdf) t.pdf.style.visibility = "";
     t.rule.style.display = "none";
     t.heroFly[0].style.borderBottomColor = t.sideFly[0].style.borderBottomColor = "";
   }
@@ -207,77 +352,119 @@
     if (!t) return;
     clearDockStyles(t);
     const y = window.scrollY;
-    const hr = t.heroFly[0].getBoundingClientRect(), sr = t.sideFly[0].getBoundingClientRect();
-    t.geo = {
-      range: Math.max(1, t.hero.offsetHeight * 0.55),
-      // the two hairlines: contents' in document position, sidebar's in viewport position (fixed)
-      rule: { hh: hr.height, hw: hr.width, sw: sr.width },
-      pairs: t.heroFly.map((h, i) => {
-        const s = t.sideFly[i];
-        const hr = h.getBoundingClientRect(), sr = s.getBoundingClientRect();
-        // contents: document position; sidebar: viewport position (it is fixed)
-        return { h, s, hx: hr.left, hy: hr.top + y, sx: sr.left, sy: sr.top, k: fontPx(h) / fontPx(s) };
-      }),
-    };
-    t.lastE = -1;
+    // the runway: from the scroll at which the block's top reaches the window's top (y0) for as
+    // long as the pinned part stays stuck (the block's height less the pinned part's)
+    const y0 = Math.max(0, t.hero.getBoundingClientRect().top + y);
+    const runway = Math.max(1, t.hero.offsetHeight - t.pin.offsetHeight);
+    t.geo = { y0, runway, phone: narrow.matches, rule: null };
+    if (narrow.matches) {
+      addAnim(t, t.pin, [{ opacity: 1, transform: "translateY(0px)" }, { opacity: 0, transform: "translateY(-40px)" }], 0, 0.8);
+      addAnim(t, t.side, [{ opacity: 0, transform: "translateY(-100%)" }, { opacity: 1, transform: "translateY(0%)" }], 0.45, 1);
+      applyDock();
+      return;
+    }
+    // every position is read before any animation is attached (they move things at once).
+    // The block's: where they are while pinned; the sidebar's and the header's: on screen (fixed)
+    const d = y - y0, lift = Math.max(0, d - runway) + Math.min(0, d);
+    const pinned = (r) => ({ left: r.left, top: r.top + lift, width: r.width, height: r.height });
+    const box = (el) => pinned(el.getBoundingClientRect());
+    const navWord = navLink[t.view];
+    const held = sitenav.style.transform; // (the header may be held over the home page's line mid-transition)
+    sitenav.style.transform = "";
+    const navG = navWord && glyphs(navWord);
+    sitenav.style.transform = held;
+    t.title.style.transformOrigin = "0 0";
+    const title = { el: t.title, box: box(t.title), from: pinned(glyphs(t.title)), k: navWord ? fontPx(navWord) / fontPx(t.title) : 1 };
+    const navPdf = sitenav.querySelector(".cv-dl");
+    sitenav.style.transform = "";
+    const navPdfR = t.pdf && navPdf && navPdf.querySelector("i").getBoundingClientRect();
+    sitenav.style.transform = held;
+    const pdf = navPdfR && {
+      box: box(t.pdf), from: pinned(t.pdf.querySelector("i").getBoundingClientRect()), to: navPdfR,
+      k: fontPx(navPdf.querySelector("i")) / fontPx(t.pdf.querySelector("i")), nav: navPdf,
+      label: t.pdf.querySelector(".lbl"), border: getComputedStyle(t.pdf).borderTopColor,
+      c0: getComputedStyle(t.pdf).color, c1: getComputedStyle(navPdf).color };
+    const name = t.byline && t.sideName && {
+      box: box(t.byline), from: pinned(glyphs(t.byline)), to: glyphs(t.sideName), k: fontPx(t.sideName) / fontPx(t.byline),
+      c0: getComputedStyle(t.byline).color, c1: getComputedStyle(t.sideName).color };
+    // the contents: heading, part labels and entries (word by word), each with its sidebar twin
+    const items = t.heroFly.map((h, i) => {
+      const s = t.sideFly[i];
+      const a = ENTRY_START, b = 1;
+      const k = fontPx(s) / fontPx(h);
+      if (h.tagName !== "A") return { h, s, a, b, units: [{ el: h, box: box(h), from: pinned(glyphs(h)), to: glyphs(s), k }] };
+      const els = Array.from(h.querySelectorAll(".no, .w")), to = wordGlyphs(s);
+      return { h, s, a, b, units: els.map((el, j) => ({ el, box: box(el), from: pinned(glyphs(el)), to: to[j], k })) };
+    });
+    const ruleH = t.heroFly[0].getBoundingClientRect(), ruleS = t.sideFly[0].getBoundingClientRect();
+    const heading = items[0].units[0];
+
+    // the title: up onto its header word, which waits there in grey until it lands
+    if (navG) {
+      fly(t, t.title, title.box, title.from, navG, title.k, 0, 0.4);
+      addAnim(t, t.title, [{ opacity: 1, easing: "step-end" }, { opacity: 0 }], 0, 0.4);
+      addAnim(t, navWord, [{ opacity: 1, easing: "linear" }, { offset: 0.12, opacity: 0.35, easing: "step-end" }, { opacity: 1 }], 0, 0.4);
+    }
+    if (name) {
+      fly(t, t.byline, name.box, name.from, name.to, name.k, ...NAME_MOVE);
+      addAnim(t, t.byline, [{ color: name.c0 }, { color: name.c1 }], ...NAME_MOVE);
+      handOver(t, t.byline, t.sideName, ...NAME_MOVE);
+    }
+    addAnim(t, t.avatar, [{ opacity: 0 }, { opacity: 1 }], 0.18, 0.38); // (in by the time the name lands beside it)
+    // the CV's PDF button: up onto the PDF icon beside "CV" in the header (which waits there in
+    // grey, like the title's word); its icon lands on that icon, while its label and frame, which
+    // have no place there, fade as it goes
+    if (pdf) {
+      const [a, b] = PDF_MOVE;
+      fly(t, t.pdf, pdf.box, pdf.from, pdf.to, pdf.k, a, b);
+      addAnim(t, t.pdf, [{ opacity: 1, easing: "step-end" }, { opacity: 0 }], a, b);
+      addAnim(t, t.pdf, [{ borderColor: pdf.border, easing: "linear" }, { offset: 0.6, borderColor: "transparent" }, { borderColor: "transparent" }], a, b);
+      addAnim(t, pdf.label, [{ opacity: 1, easing: "linear" }, { offset: 0.6, opacity: 0 }, { opacity: 0 }], a, b);
+      addAnim(t, t.pdf, [{ color: pdf.c0 }, { color: pdf.c1 }], a, b); // to the header icon's colour
+      addAnim(t, pdf.nav, [{ opacity: 1, easing: "linear" }, { offset: 0.12, opacity: 0.35, easing: "step-end" }, { opacity: 1 }], a, b);
+    }
+    // (the block's own scale: its entries')
+    const entry = items.find((it) => it.h.tagName === "A");
+    flyBlock(t, [].concat(...items.map((it) => it.units)), entry ? entry.units[0].k : heading.k, ENTRY_START, 1);
+    items.forEach(({ h, s, a, b }) => handOver(t, h, s, a, b));
+    // the hairline under "Contents": one line on the heading's path, from the contents' width to
+    // the sidebar's (scaleX, so the browser can run it); shown only while the heading moves
+    const it0 = items[0];
+    const r0 = { x: ruleH.left, y: heading.box.top + ruleH.height - 0.6 };
+    const r1 = { x: ruleS.left, y: ruleS.top + ruleS.height - 0.6 };
+    t.rule.style.width = ruleH.width.toFixed(1) + "px";
+    // (sampled on the same curve as the block, so it stays exactly under the heading)
+    const ruleFrames = [];
+    for (let j = 0; j <= 20; j++) {
+      const q = j / 20, sq = smoothstep(q);
+      ruleFrames.push({ offset: q, easing: "linear", transform: `translate(${(r0.x + (r1.x - r0.x) * sq).toFixed(2)}px, ${(r0.y + (r1.y - r0.y) * sq).toFixed(2)}px) scaleX(${(1 + (ruleS.width / ruleH.width - 1) * sq).toFixed(5)})` });
+    }
+    addAnim(t, t.rule, ruleFrames, it0.a, it0.b);
+    t.geo.rule = { start: y0 + it0.a * runway, end: y0 + it0.b * runway };
     applyDock();
   }
+  // the scroll's other effects: the docked state, the hairline's hand-over, and (without
+  // ScrollTimeline) the time of every move
   function applyDock() {
     const t = activeToc();
     if (!t) return;
     if (!t.geo) return measure();
-    const side = t.side;
-    const y = window.scrollY;
-    const p = Math.min(1, Math.max(0, y / t.geo.range));
-    const e = reduce.matches ? (p < 0.5 ? 0 : 1) : p * p * (3 - 2 * p);
-    if (Math.abs(e - t.lastE) < 1e-4) return;
-    t.lastE = e;
-    body.classList.toggle("toc-docked", e > 0.98);
-    if (narrow.matches) {
-      t.rule.style.display = "none";
-      // phones: the top bar slides down with the scroll
-      side.style.transform = e < 1 ? `translateY(${(-100 * (1 - e)).toFixed(2)}%)` : "";
-      side.style.opacity = String(e);
-      t.heroOnly.forEach((el) => (el.style.opacity = ""));
-      return;
-    }
-    side.style.overflow = e < 1 ? "visible" : ""; // let entries travel outside the sidebar box
-    // the two copies swap over the middle of the move only, so the overlap is brief
-    const q = Math.min(1, Math.max(0, (e - 0.38) / 0.24));
-    const f = q * q * (3 - 2 * q);
-    t.geo.pairs.forEach(({ h, s, hx, hy, sx, sy, k }) => {
-      const dx = sx - hx;
-      const nat = hy - y; // where the entry would be on screen without the move
-      // its height on screen: a blend toward its sidebar slot that never rises above the slot, so
-      // every entry (and the "Contents" rule) glides down and left into place, never up toward the
-      // site header; once the page has scrolled past the slot the entry simply waits there
-      const yy = Math.max(sy, nat + (sy - nat) * e);
-      h.style.transform = e > 0 ? `translate(${(dx * e).toFixed(1)}px, ${(yy - nat).toFixed(1)}px) scale(${(1 + (1 / k - 1) * e).toFixed(4)})` : "";
-      h.style.opacity = String(1 - f);
-      s.style.transform = e < 1 ? `translate(${(-dx * (1 - e)).toFixed(1)}px, ${(yy - sy).toFixed(1)}px) scale(${(k + (1 - k) * e).toFixed(4)})` : "";
-      s.style.opacity = String(f);
+    const G = t.geo, y = window.scrollY;
+    t.anims.forEach((x) => {
+      if (x.live) return;
+      const q = reduce.matches ? (y >= (x.start + x.end) / 2 ? 1 : 0) : clamp01((y - x.start) / Math.max(1, x.end - x.start));
+      x.anim.currentTime = q * 1000;
     });
-    // the hairline under "Contents" moves as one line, on the same path as the entries
-    const R = t.geo.rule, heading = t.heroFly[0], title = t.sideFly[0];
-    if (e > 0 && e < 1) {
-      // it stays on the bottom edge of the moving "Contents" heading (the first pair), as the
-      // heading's own border would, while its length goes from the contents' width to the sidebar's
-      const p0 = t.geo.pairs[0], nat0 = p0.hy - y;
-      const top = Math.max(p0.sy, nat0 + (p0.sy - nat0) * e), scale = 1 + (1 / p0.k - 1) * e;
-      t.rule.style.display = "block";
-      t.rule.style.width = (R.hw + (R.sw - R.hw) * e).toFixed(1) + "px";
-      t.rule.style.transform = `translate(${(p0.hx + (p0.sx - p0.hx) * e).toFixed(1)}px, ${(top + R.hh * scale - 0.6).toFixed(1)}px)`;
-      heading.style.borderBottomColor = title.style.borderBottomColor = "transparent";
-    } else {
-      t.rule.style.display = "none";
-      heading.style.borderBottomColor = title.style.borderBottomColor = "";
-    }
-    t.heroOnly.forEach((el) => (el.style.opacity = String(1 - e)));
-    t.sideOnly.forEach((el) => (el.style.opacity = String(e)));
+    body.classList.toggle("toc-docked", (y - G.y0) / G.runway > 0.98);
+    // (the CV's PDF button no longer takes clicks once it has landed on the header's icon)
+    if (t.pdf) t.pdf.style.visibility = !G.phone && (y - G.y0) / G.runway >= PDF_MOVE[1] ? "hidden" : "";
+    if (!G.rule) return;
+    const moving = !reduce.matches && y > G.rule.start && y < G.rule.end;
+    t.rule.style.display = moving ? "block" : "none";
+    t.heroFly[0].style.borderBottomColor = t.sideFly[0].style.borderBottomColor = moving ? "transparent" : "";
   }
   function resetDock(t) {
     t.geo = null;
-    t.lastE = -1;
     clearDockStyles(t);
     body.classList.remove("toc-docked");
   }
@@ -312,6 +499,15 @@
     if (parseFloat(getComputedStyle(el).opacity) < 0.5) return null;
     return r;
   }
+  // a word can only fly from where it is actually seen: its own opacity and every enclosing one
+  // (a docked contents block keeps its words in place, faded out as a whole on phones)
+  function seenRect(el) {
+    const r = visibleRect(el);
+    if (!r) return null;
+    let o = 1;
+    for (let e = el; e && e !== body; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity);
+    return o < 0.5 ? null : r;
+  }
   // the box of the word itself (a heading's box can be much wider than its text, e.g. "Contents")
   function wordRect(el) {
     const range = document.createRange();
@@ -333,6 +529,14 @@
     c.style.top = r.top + r.height / 2 - cr.height / 2 + "px";
     return c;
   }
+  // two words are set alike (so one can be scaled onto the other): same face, and letter
+  // spacing in the same proportion to the size
+  function sameFace(x, y) {
+    const a = getComputedStyle(x), b = getComputedStyle(y);
+    if (["fontFamily", "fontVariantCaps", "fontWeight", "fontStyle"].some((k) => a[k] !== b[k])) return false;
+    const ls = (cs) => (parseFloat(cs.letterSpacing) || 0) / (parseFloat(cs.fontSize) || 16);
+    return Math.abs(ls(a) - ls(b)) < 0.004;
+  }
   // a word that stays in place hands over to its flying copy (never both drawn at full strength)
   const HAND_IN = [{ opacity: 0 }, { offset: 0.3, opacity: 0 }, { offset: 0.7, opacity: 1 }, { opacity: 1 }];
   const HAND_OUT = [{ opacity: 1 }, { offset: 0.3, opacity: 1 }, { offset: 0.7, opacity: 0 }, { opacity: 0 }];
@@ -348,7 +552,7 @@
   }
   // keep: the original stays in place (a header word) while its copy flies off
   function liftWord(from, keep) {
-    if (!visibleRect(from)) return null;
+    if (!seenRect(from)) return null;
     const r = wordRect(from);
     const f = { from: keep ? null : from, keepFrom: keep ? from : null, held: [], r, a: wordCopy(from, r), b: null, to: null, px: fontPx(from) };
     if (keep) from.style.opacity = "0"; // until the copy leaves (see landWord)
@@ -369,13 +573,29 @@
       return;
     }
     const { a, r } = f;
-    const b = wordCopy(to, t, o.color);
-    f.b = b;
     if (!o.keep) { to.style.visibility = "hidden"; f.to = to; }
     const dx = t.left + t.width / 2 - (r.left + r.width / 2);
     const dy = t.top + t.height / 2 - (r.top + r.height / 2);
     const k = fontPx(to) / f.px;
     const opts = { duration: 620, easing: EASE, fill: "forwards" };
+    if (sameFace(a, to)) {
+      // one copy: it moves, grows or shrinks and takes the target's colour until it lies exactly
+      // on the target, which then takes its place.  A header word it leaves or lands on waits
+      // there in grey.
+      // (a word left behind dims as its copy leaves and comes back as the copy settles far away;
+      // a word landed on dims as the copy comes and is covered by it at the end)
+      if (f.keepFrom) {
+        f.held.push(f.keepFrom.animate([{ opacity: 0 }, { offset: 0.25, opacity: 0.35 }, { offset: 0.7, opacity: 0.35 }, { opacity: 1 }], opts));
+        f.keepFrom.style.opacity = "";
+      }
+      if (o.keep) f.held.push(to.animate([{ opacity: 1 }, { offset: 0.3, opacity: 0.35 }, { opacity: 0.35 }], opts));
+      const c1 = o.color || getComputedStyle(to).color;
+      done(a.animate([{ transform: "none", color: getComputedStyle(a).color },
+        { transform: `translate(${dx}px, ${dy}px) scale(${k})`, color: c1 }], opts), 620).then(end);
+      return;
+    }
+    const b = wordCopy(to, t, o.color);
+    f.b = b;
     if (f.keepFrom) { f.held.push(f.keepFrom.animate(HAND_IN, opts)); f.keepFrom.style.opacity = ""; }
     if (o.keep) f.held.push(to.animate(HAND_OUT, opts));
     a.animate([{ transform: "none", opacity: 1 }, { offset: 0.3, opacity: 1 }, { offset: 0.7, opacity: 0 },
@@ -607,7 +827,9 @@
      (the contents block's, or the sidebar's once it has docked) */
   const homeName = content.querySelector("h1");
   function bylineOf(name) {
-    if (TOCS[name]) return TOCS[name].hero.querySelector(".toc-home");
+    const t = TOCS[name];
+    // once the contents have docked, the name sits in the sidebar
+    if (t) return body.classList.contains("toc-docked") && !narrow.matches && body.classList.contains(name) ? t.sideName : t.byline;
     const el = name && $(VIEW_EL[name]);
     return el ? el.querySelector(".toc-byline .toc-home") : null;
   }
@@ -843,7 +1065,9 @@
     const parent = a.closest("ol ol") && a.closest("ol ol").closest("li");
     if (narrow.matches && nav.scrollWidth > nav.clientWidth + 1) {
       const target = (parent ? parent.querySelector(":scope > a") : a);
-      nav.scrollTo({ left: Math.max(0, target.offsetLeft - 60), behavior: "smooth" });
+      // (the bar stays at its start, avatar in full, while the entry fits on the first screen)
+      const fits = target.offsetLeft + target.offsetWidth <= nav.clientWidth - 8;
+      nav.scrollTo({ left: fits ? 0 : Math.max(0, target.offsetLeft - 60), behavior: "smooth" });
     }
   }
   window.addEventListener("scroll", () => {
@@ -1210,5 +1434,12 @@
      address asks for (a page's own view, or an old /#... link on the home page) ---------- */
   Object.keys(VIEW_EL).forEach((n) => { if ($(VIEW_EL[n])) mountView(n); });
   const startKey = routeFromLocation();
-  if (startKey && viewOf(startKey)) enter(false, startKey);
+  // a page arrives already showing its own view (tools/make_pages.py sets the body's classes, so
+  // nothing moves when this script runs): finish opening it in place, without taking them off
+  const preset = current();
+  if (preset && startKey && viewOf(startKey) === preset) show(preset, startKey);
+  else {
+    if (preset) body.classList.remove("away", preset);
+    if (startKey && viewOf(startKey)) enter(false, startKey);
+  }
 })();

@@ -128,8 +128,53 @@ def rootify(doc):
     return re.sub(r'\b(src|href|srcset|poster|data-poster-dark)="([^"]*)"', fix, doc)
 
 
+# the views with a contents block: view -> (sidebar id, main element id, block id, title, lines
+# under the byline).  The
+# markup matches makeToc() in research.js, which reuses the block when the page has it.
+HEROES = {
+    "research": ("projects", "article", "toc-hero", "Research", ""),
+    "viz": ("viz-nav", "viz", "viz-hero", "Visualizations", ""),
+    "cv": ("cv-nav", "cv", "cv-hero", "CV",   # the CV's PDF button, under the byline (it flies onto the header's PDF icon)
+           '        <p class="toc-pdf"><a class="cv-pdf" href="/CV_2026.pdf"><i class="fas fa-file-pdf" '
+           'aria-hidden="true"></i><span class="lbl">Download the PDF</span></a></p>\n'),
+}
+
+
+def add_heroes(doc):
+    """put each contents view's title block (title, byline, "Contents" and a copy of the sidebar's
+    lists) just before its main element, so the page's first paint is already its final layout"""
+    for view, (side, main, hero_id, title, extra) in HEROES.items():
+        m = re.search(rf'<nav id="{side}"[^>]*>.*?<h2 class="nav-title">Contents</h2>\n(.*?)[ \t]*</nav>', doc, re.S)
+        if not m:
+            sys.exit(f"sidebar #{side} (with its Contents heading) not found in tools/site.html")
+        lists = re.sub(r"(?m)^(?=.)", "    ", m.group(1))   # indented two levels deeper
+        hero = (f'    <header id="{hero_id}">\n'
+                '      <div class="toc-inner">\n'
+                f'        <h1 class="toc-title">{title}</h1>\n'
+                '        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>\n'
+                f'{extra}'
+                '        <h2 class="toc-heading">Contents</h2>\n'
+                '        <div class="toc-lists">\n'
+                f'{lists}'
+                '        </div>\n'
+                '      </div>\n'
+                '    </header>\n')
+        doc, n = re.subn(rf'(?m)^[ \t]*(?=<main id="{main}")', lambda _: hero + "    ", doc, count=1)
+        if n != 1:
+            sys.exit(f"main#{main} not found in tools/site.html")
+    return doc
+
+
 def build_page(src, page):
-    doc = src
+    doc = add_heroes(src)
+    v = page["view"]
+    if v:
+        # the view's classes and current header link, as research.js sets them, so nothing moves
+        # when the script arrives
+        doc = doc.replace("<body>", f'<body class="away {v}">', 1)
+        doc, n = re.subn(rf'(<a href="[^"]*" data-view="{v}")>', r'\1 aria-current="page">', doc, count=1)
+        if n != 1:
+            sys.exit(f"header link for {v} not found")
     doc = re.sub(r"\n[ \t]*<!-- SOURCE of the site:.*?-->", "", doc, count=1, flags=re.S)
     doc = doc.replace('    <meta name="robots" content="noindex" />\n', "", 1)
     doc = doc.replace("<!-- HEAD:BEGIN --><!-- HEAD:END -->", head_tags(page), 1)

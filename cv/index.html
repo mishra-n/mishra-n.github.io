@@ -25,9 +25,12 @@
 
     <!-- Include style sheets -->
     <!-- LaTeX-article look (Computer Modern), matching cgm-tools.github.io -->
-    <link rel="stylesheet" href="/main.css?v=20261130h" />
+    <!-- the body font, fetched at once rather than after the style sheet is read -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/main.css?v=20261201t" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/research.js?v=20261130h" defer></script>
+    <script src="/research.js?v=20261201t" defer></script>
 
     <!-- Load FontAwesome (for icons) -->
     <link
@@ -46,7 +49,7 @@
     />
   </head>
 
-  <body>
+  <body class="away cv">
     <section id="content">
       <!-- Avatar image -->
       <img src="/image.jpg" alt="Nishant Mishra" class="avatar" />
@@ -60,7 +63,7 @@
         My current research is focused on the circumgalactic medium and its effect on galaxy formation and evolution. Please feel free to get in touch!
       </p>
       <p class="more">
-        <a href="/research/" id="to-research">Research</a><span class="sep" aria-hidden="true">·</span><a href="/visualizations/" id="to-viz">Visualizations</a><span class="sep" aria-hidden="true">·</span><a href="/software/" id="to-sw">Software</a><span class="sep" aria-hidden="true">·</span><a href="/cv/" id="to-cv">CV</a>
+        <a href="/research/" id="to-research">Research</a><span class="sep" aria-hidden="true">·</span><a href="/visualizations/" id="to-viz">Visualizations</a><span class="sep" aria-hidden="true">·</span><a href="/software/" id="to-sw">Software</a><span class="sep" aria-hidden="true">·</span><a href="/cv/" id="to-cv">CV</a><a class="cv-dl" href="/CV_2026.pdf" title="Download the CV (PDF)" aria-label="CV (PDF)"><i class="fas fa-file-pdf" aria-hidden="true"></i></a>
       </p>
     </section>
 
@@ -102,7 +105,7 @@
       </ul>
 
     <!-- Site header: shown in the research and visualizations views; flies in from the home page's link line -->
-    <nav id="sitenav" aria-label="Site"><a href="/" data-view="home">Home</a><span class="sep" aria-hidden="true">·</span><a href="/research/" data-view="research">Research</a><span class="sep" aria-hidden="true">·</span><a href="/visualizations/" data-view="viz">Visualizations</a><span class="sep" aria-hidden="true">·</span><a href="/software/" data-view="sw">Software</a><span class="sep" aria-hidden="true">·</span><a href="/cv/" data-view="cv">CV</a></nav>
+    <nav id="sitenav" aria-label="Site"><a href="/" data-view="home">Home</a><span class="sep" aria-hidden="true">·</span><a href="/research/" data-view="research">Research</a><span class="sep" aria-hidden="true">·</span><a href="/visualizations/" data-view="viz">Visualizations</a><span class="sep" aria-hidden="true">·</span><a href="/software/" data-view="sw">Software</a><span class="sep" aria-hidden="true">·</span><a href="/cv/" data-view="cv" aria-current="page">CV</a><a class="cv-dl" href="/CV_2026.pdf" title="Download the CV (PDF)" aria-label="CV (PDF)"><i class="fas fa-file-pdf" aria-hidden="true"></i></a></nav>
 
     <template data-view="research">
     <!-- ===================== Research view ===================== -->
@@ -131,6 +134,31 @@
       </ol>
     </nav>
 
+    <header id="toc-hero">
+      <div class="toc-inner">
+        <h1 class="toc-title">Research</h1>
+        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+        <h2 class="toc-heading">Contents</h2>
+        <div class="toc-lists">
+          <p class="nav-part">Current work</p>
+          <ol class="nav-list">
+            <li><a href="#p-dwarfs-survey"><span class="no">1</span>Where dwarfs keep their metals</a></li>
+            <li><a href="#p-dwarfs-single"><span class="no">2</span>Physical conditions of photoionized gas in dwarfs</a></li>
+            <li><a href="#p-dwarfs-metals"><span class="no">3</span>The metallicity distribution of cool gas</a></li>
+            <li><a href="#p-dla"><span class="no">4</span>Dense, dusty, and diverse: Neutral gas at the disk-halo interface of dwarfs</a></li>
+            <li><a href="#p-quenching"><span class="no">5</span>Dwarf galaxy quenching in TNG50</a></li>
+          </ol>
+          <p class="nav-part">Earlier work</p>
+          <ol class="nav-list" start="6">
+            <li><a href="#p-lya"><span class="no">6</span>The Lyman-α forest and reionization</a></li>
+            <li><a href="#p-cmb"><span class="no">7</span>Foregrounds in CMB lensing</a></li>
+          </ol>
+          <ol class="nav-list nav-unnumbered">
+            <li><a href="#p-other">Other collaborations</a></li>
+          </ol>
+        </div>
+      </div>
+    </header>
     <main id="article" aria-label="Research">
 
       <h2 class="part">Current work</h2>
@@ -585,6 +613,19 @@
       </ol>
     </nav>
 
+    <header id="viz-hero">
+      <div class="toc-inner">
+        <h1 class="toc-title">Visualizations</h1>
+        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+        <h2 class="toc-heading">Contents</h2>
+        <div class="toc-lists">
+          <ol class="nav-list">
+            <li><a href="#v-cgm"><span class="no">1</span>A quasar&rsquo;s light through the cosmic web</a></li>
+            <li><a href="#v-cloudy"><span class="no">2</span>Fitting photoionization models to Hubble spectra</a></li>
+          </ol>
+        </div>
+      </div>
+    </header>
     <main id="viz" aria-label="Visualizations">
       <header class="viz-head">
         <h1 class="toc-title">Visualizations</h1>
@@ -729,6 +770,7 @@
         <img src="/image.jpg" alt="" class="avatar-small" />
         <span>Nishant Mishra</span>
       </a>
+      <a class="cv-dl side-dl" href="/CV_2026.pdf" title="Download the CV (PDF)" aria-label="CV (PDF)"><i class="fas fa-file-pdf" aria-hidden="true"></i></a>
       <h2 class="nav-title">Contents</h2>
       <ol class="nav-list nav-unnumbered">
         <li><a href="#c-education">Education &amp; Experience</a></li>
@@ -742,12 +784,32 @@
       </ol>
     </nav>
 
+    <header id="cv-hero">
+      <div class="toc-inner">
+        <h1 class="toc-title">CV</h1>
+        <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+        <p class="toc-pdf"><a class="cv-pdf" href="/CV_2026.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i><span class="lbl">Download the PDF</span></a></p>
+        <h2 class="toc-heading">Contents</h2>
+        <div class="toc-lists">
+          <ol class="nav-list nav-unnumbered">
+            <li><a href="#c-education">Education &amp; Experience</a></li>
+            <li><a href="#c-publications">Publications</a></li>
+            <li><a href="#c-presentations">Presentations</a></li>
+            <li><a href="#c-observing">Observing</a></li>
+            <li><a href="#c-awards">Awards &amp; Grants</a></li>
+            <li><a href="#c-teaching">Teaching</a></li>
+            <li><a href="#c-service">Service</a></li>
+            <li><a href="#c-outreach">Outreach</a></li>
+          </ol>
+        </div>
+      </div>
+    </header>
     <main id="cv" aria-label="CV">
       <header class="viz-head">
         <h1 class="toc-title">CV</h1>
         <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+        <p class="cv-top"><a class="cv-pdf" href="/CV_2026.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i><span class="lbl">Download the PDF</span></a></p>
       </header>
-      <p class="cv-top"><a class="cv-pdf" href="/CV_2026.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i>Download the PDF</a></p>
       <p class="cv-meta">Last updated November 13, 2026</p>
       <section class="cv-sec" id="c-education">
         <h2 class="cv-h">Education &amp; Experience</h2>

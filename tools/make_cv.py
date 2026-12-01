@@ -232,6 +232,7 @@ def build():
         <img src="image.jpg" alt="" class="avatar-small" />
         <span>Nishant Mishra</span>
       </a>
+      <a class="cv-dl side-dl" href="{PDF}" title="Download the CV (PDF)" aria-label="CV (PDF)"><i class="fas fa-file-pdf" aria-hidden="true"></i></a>
       <h2 class="nav-title">Contents</h2>
       <ol class="nav-list nav-unnumbered">
 {chr(10).join(nav)}
@@ -242,8 +243,8 @@ def build():
       <header class="viz-head">
         <h1 class="toc-title">CV</h1>
         <p class="toc-byline"><a href="/" class="toc-home">Nishant Mishra</a></p>
+        <p class="cv-top"><a class="cv-pdf" href="{PDF}"><i class="fas fa-file-pdf" aria-hidden="true"></i><span class="lbl">Download the PDF</span></a></p>
       </header>
-      <p class="cv-top"><a class="cv-pdf" href="{PDF}"><i class="fas fa-file-pdf" aria-hidden="true"></i>Download the PDF</a></p>
 {'      <p class="cv-meta">Last updated ' + html.escape(updated) + '</p>' if updated else ""}
 {chr(10).join(main)}
     </main>
