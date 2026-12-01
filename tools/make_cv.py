@@ -229,8 +229,8 @@ def build():
     <!-- written by tools/make_cv.py from {os.path.basename(TEX)}; edit the CV there and rebuild -->
     <nav id="cv-nav" aria-label="CV">
       <a class="home-link" href="/">
-        <img src="image.jpg" alt="" class="avatar-small" />
-        <span>Nishant Mishra</span>
+        <img src="image.jpg" alt="Nishant Mishra" class="avatar-small" />
+        <span aria-hidden="true">Nishant Mishra</span>
       </a>
       <a class="cv-dl side-dl" href="{PDF}" title="Download the CV (PDF)" aria-label="CV (PDF)"><i class="fas fa-file-pdf" aria-hidden="true"></i></a>
       <h2 class="nav-title">Contents</h2>

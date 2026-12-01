@@ -34,20 +34,20 @@ VIEWS = ("research", "viz", "sw", "cv")
 PAGES = [
     dict(view=None, path="/", out="index.html",
          title="Nishant Mishra | Astronomy, University of Michigan",
-         description="Nishant Mishra is a Ph.D. student in the Department of Astronomy at the University of Michigan, "
-                     "working with Sean Johnson on the circumgalactic medium and its effect on galaxy formation and evolution."),
+         description="Nishant Mishra is an astronomy Ph.D. student at the University of Michigan, working with Sean "
+                     "Johnson on the circumgalactic medium and galaxy evolution."),
     dict(view="research", path="/research/", out="research/index.html",
          title="Research | Nishant Mishra",
-         description="Research by Nishant Mishra: gas and metals around dwarf galaxies, dwarf galaxy quenching in TNG50, "
-                     "the Lyman-α forest and reionization, and foregrounds in CMB lensing."),
+         description="Research by Nishant Mishra: gas and metals around dwarf galaxies, dwarf quenching in TNG50, "
+                     "the Lyman-α forest and reionization, and CMB lensing foregrounds."),
     dict(view="viz", path="/visualizations/", out="visualizations/index.html",
          title="Visualizations | Nishant Mishra",
          description="Animations by Nishant Mishra: a quasar's light crossing the gas around twenty galaxies, and fitting "
-                     "Cloudy photoionization models to Hubble spectra with an MCMC."),
+                     "Cloudy photoionization models to Hubble spectra with MCMC."),
     dict(view="sw", path="/software/", out="software/index.html",
          title="Software | Nishant Mishra",
-         description="tahr and markhor, Python packages by Nishant Mishra: Voigt-profile fitting of quasar absorption lines "
-                     "with Cloudy photoionization models, and a pipeline for dwarf galaxies in MUSE quasar fields."),
+         description="tahr and markhor, Python packages by Nishant Mishra: Voigt-profile and Cloudy fits to quasar "
+                     "absorption lines, and a pipeline for dwarfs in MUSE quasar fields."),
     dict(view="cv", path="/cv/", out="cv/index.html",
          title="CV | Nishant Mishra",
          description="CV of Nishant Mishra: education, publications, talks, observing, awards, teaching and service. "
@@ -187,7 +187,27 @@ def build_page(src, page):
             doc = pat.sub(lambda m: m.group(1), doc, count=1)
         else:
             doc = pat.sub(lambda m: f'    <template data-view="{v}">\n{m.group(1)}    </template>\n', doc, count=1)
-    return rootify(doc)
+    return rootify(one_h1(doc, page["view"]))
+
+
+def one_h1(doc, view):
+    """keep a single <h1>, the page's own title (search engines also read the views in <template>s);
+    the other views' titles become <div role="heading" aria-level="1"> with the same classes and look"""
+    if view is None:
+        keep = doc.index('<h1 class="home-name"')
+    elif view in HEROES:
+        keep = doc.index("<h1", doc.index(f'<header id="{HEROES[view][2]}">'))
+    else:
+        keep = doc.index("<h1", doc.index(f'<main id="{view}"'))
+
+    def demote(m):
+        if m.start() == keep:
+            return m.group(0)
+        return f'<div role="heading" aria-level="1"{m.group(1)}>{m.group(2)}</div>'
+    doc = re.sub(r"<h1(\s[^>]*)?>(.*?)</h1>", demote, doc, flags=re.S)
+    if doc.count("<h1") != 1:
+        sys.exit(f"expected one <h1> on the {view or 'home'} page")
+    return doc
 
 
 def main():

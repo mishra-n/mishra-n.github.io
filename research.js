@@ -825,7 +825,7 @@
   /* words every view has, which travel from one view to the next instead of fading: the
      "Nishant Mishra" byline under each title (the home page's name) and the "Contents" heading
      (the contents block's, or the sidebar's once it has docked) */
-  const homeName = content.querySelector("h1");
+  const homeName = content.querySelector(".home-name");
   function bylineOf(name) {
     const t = TOCS[name];
     // once the contents have docked, the name sits in the sidebar
