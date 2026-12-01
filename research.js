@@ -1048,7 +1048,7 @@
     targets.forEach((t, i) => {
       if (t && t.getBoundingClientRect().top <= line) cur = i;
     });
-    if (cur < 0) cur = 0;
+    // (nothing is marked until the first section reaches the line)
     // a sub-section counts only while its own top is above the line; otherwise its parent wins
     [links, heroLinks].forEach((list) => {
       list.forEach((x) => {
@@ -1062,8 +1062,9 @@
       if (sub) sub.closest("li").querySelector(":scope > a").classList.add("in-path");
     });
     const a = links[cur];
-    const parent = a.closest("ol ol") && a.closest("ol ol").closest("li");
+    const parent = a && a.closest("ol ol") && a.closest("ol ol").closest("li");
     if (narrow.matches && nav.scrollWidth > nav.clientWidth + 1) {
+      if (!a) { nav.scrollTo({ left: 0, behavior: "smooth" }); return; }
       const target = (parent ? parent.querySelector(":scope > a") : a);
       // (the bar stays at its start, avatar in full, while the entry fits on the first screen)
       const fits = target.offsetLeft + target.offsetWidth <= nav.clientWidth - 8;
