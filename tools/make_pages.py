@@ -38,20 +38,19 @@ PAGES = [
                      "Johnson on the circumgalactic medium and galaxy evolution."),
     dict(view="research", path="/research/", out="research/index.html",
          title="Research | Nishant Mishra",
-         description="Research by Nishant Mishra: gas and metals around dwarf galaxies, dwarf quenching in TNG50, "
-                     "the Lyman-α forest and reionization, and CMB lensing foregrounds."),
+         description="Gas and metals around dwarf galaxies, dwarf quenching in TNG50, the Lyman-α forest and "
+                     "reionization, and CMB lensing foregrounds."),
     dict(view="viz", path="/visualizations/", out="visualizations/index.html",
          title="Visualizations | Nishant Mishra",
-         description="Animations by Nishant Mishra: a quasar's light crossing the gas around twenty galaxies, and fitting "
-                     "Cloudy photoionization models to Hubble spectra with MCMC."),
+         description="Animations of a quasar's light crossing the gas around twenty galaxies, and of fitting Cloudy "
+                     "photoionization models to Hubble spectra with MCMC."),
     dict(view="sw", path="/software/", out="software/index.html",
          title="Software | Nishant Mishra",
-         description="tahr and markhor, Python packages by Nishant Mishra: Voigt-profile and Cloudy fits to quasar "
-                     "absorption lines, and a pipeline for dwarfs in MUSE quasar fields."),
+         description="tahr and markhor: Python packages for Voigt-profile and Cloudy fits to quasar absorption lines, "
+                     "and a pipeline for dwarfs in MUSE quasar fields."),
     dict(view="cv", path="/cv/", out="cv/index.html",
          title="CV | Nishant Mishra",
-         description="CV of Nishant Mishra: education, publications, talks, observing, awards, teaching and service. "
-                     "A PDF version is linked on the page."),
+         description="Education, publications, talks, observing, awards, teaching and service, with a PDF version."),
 ]
 
 PERSON = {
@@ -61,6 +60,10 @@ PERSON = {
             "@type": "Person",
             "@id": BASE + "/#person",
             "name": "Nishant Mishra",
+            "givenName": "Nishant",
+            "familyName": "Mishra",
+            "description": "Astronomy Ph.D. student at the University of Michigan, working with Sean Johnson on the "
+                           "circumgalactic medium and galaxy evolution.",
             "url": BASE + "/",
             "image": BASE + "/image.jpg",
             "jobTitle": "Ph.D. student in astronomy",
@@ -80,13 +83,31 @@ PERSON = {
                 "https://lsa.umich.edu/astro/people/graduate-students/mishran.html",
             ],
         },
-        {"@type": "WebSite", "@id": BASE + "/#website", "name": "Nishant Mishra", "url": BASE + "/",
+        {"@type": "WebSite", "@id": BASE + "/#website", "name": "Nishant Mishra",
+         "alternateName": ["Nishant Mishra, astronomer", "mishra-n.github.io"], "url": BASE + "/",
          "publisher": {"@id": BASE + "/#person"}},
     ],
 }
 
 SITEMAP_EXTRA = ["/cgm-animation/", "/cloudy-mcmc-animation/", "/CV_2026.pdf"]
 ABS = ("http:", "https:", "//", "/", "#", "mailto:", "tel:", "data:", "javascript:")
+
+
+def ld_json(page):
+    """structured data for search engines (not rendered): every page names the same Person and WebSite
+    by @id, so Google ties all of them to one entity; the home page and the CV are ProfilePages"""
+    url = BASE + page["path"]
+    me, site = {"@id": BASE + "/#person"}, {"@id": BASE + "/#website"}
+    if page["view"] is None:
+        node = {"@type": "ProfilePage", "@id": BASE + "/#profile", "url": url, "name": page["title"],
+                "mainEntity": me, "isPartOf": site}
+    else:
+        node = {"@type": "ProfilePage" if page["view"] == "cv" else "WebPage", "@id": url + "#page",
+                "url": url, "name": page["title"], "description": page["description"],
+                "about": me, "author": me, "isPartOf": site}
+        if page["view"] == "cv":
+            node["mainEntity"] = me
+    return {**PERSON, "@graph": PERSON["@graph"] + [node]}
 
 
 def head_tags(page):
@@ -103,8 +124,7 @@ def head_tags(page):
         f'<meta property="og:image" content="{BASE}/image.jpg" />',
         '<meta name="twitter:card" content="summary" />',
     ]
-    if page["view"] is None:
-        tags.append('<script type="application/ld+json">' + json.dumps(PERSON, ensure_ascii=False) + "</script>")
+    tags.append('<script type="application/ld+json">' + json.dumps(ld_json(page), ensure_ascii=False) + "</script>")
     return "\n    ".join(tags)
 
 
