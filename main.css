@@ -94,7 +94,8 @@ p { margin: 0 0 .8rem; }
 
 .avatar {
     border-radius: 50%;
-    width: 150px;
+    width: 220px;
+    height: 220px;
     border: .6px solid var(--rule);
 }
 
@@ -899,6 +900,7 @@ ul.cv-list:has(.cv-date) { padding-left: 0; }
     }
     #projects .home-link span, #viz-nav .home-link span, #cv-nav .home-link span, #projects .nav-title, #viz-nav .nav-title, #cv-nav .nav-title, #projects .nav-part, #viz-nav .nav-part, #cv-nav .nav-part, #projects .nav-list ol, #viz-nav .nav-list ol , #cv-nav .nav-list ol{ display: none; }
     .avatar-small { width: 2rem; height: 2rem; }
+    .avatar { width: 176px; height: 176px; }
     #projects .nav-list, #viz-nav .nav-list , #cv-nav .nav-list{ display: flex; gap: .9rem; }
     #projects .nav-list a, #viz-nav .nav-list a , #cv-nav .nav-list a{ padding: .2rem 0 .2rem 1.1em; }
     #projects .nav-unnumbered a, #viz-nav .nav-unnumbered a , #cv-nav .nav-unnumbered a{ padding-left: 0; }

@@ -14,8 +14,8 @@ Writes one page per address, so search engines see each view as its own page:
 In each page only that view is real content.  The other views are wrapped in
 <template data-view="..."> (inert, not rendered or indexed); research.js mounts one the first
 time it is opened, so moving between views keeps the animated transitions.  Each page gets its
-own <title>, description, canonical address and Open Graph tags; the home page also gets JSON-LD
-(Person + WebSite).  Relative links are written from the site root (see rootify).
+own <title>, description, canonical address and Open Graph tags, and JSON-LD (see ld_json).
+Relative links are written from the site root (see rootify).
 Also writes sitemap.xml and robots.txt.
 """
 import datetime
@@ -53,6 +53,12 @@ PAGES = [
          description="Education, publications, talks, observing, awards, teaching and service, with a PDF version."),
 ]
 
+# the headshot (Aug 2023 department portrait): a 1200 px square for search results and link previews;
+# image.jpg (545 px) stays for the small sidebar avatars
+PHOTO = {"@type": "ImageObject", "@id": BASE + "/#photo", "contentUrl": BASE + "/nishant-mishra.jpg",
+         "url": BASE + "/nishant-mishra.jpg", "width": 1200, "height": 1200, "caption": "Nishant Mishra"}
+CRUMB = {"research": "Research", "viz": "Visualizations", "sw": "Software", "cv": "CV"}
+
 PERSON = {
     "@context": "https://schema.org",
     "@graph": [
@@ -65,7 +71,7 @@ PERSON = {
             "description": "Astronomy Ph.D. student at the University of Michigan, working with Sean Johnson on the "
                            "circumgalactic medium and galaxy evolution.",
             "url": BASE + "/",
-            "image": BASE + "/image.jpg",
+            "image": {"@id": BASE + "/#photo"},
             "jobTitle": "Ph.D. student in astronomy",
             "affiliation": {"@type": "Organization", "name": "Department of Astronomy, University of Michigan",
                             "url": "https://lsa.umich.edu/astro"},
@@ -86,6 +92,7 @@ PERSON = {
         {"@type": "WebSite", "@id": BASE + "/#website", "name": "Nishant Mishra",
          "alternateName": ["Nishant Mishra, astronomer", "mishra-n.github.io"], "url": BASE + "/",
          "publisher": {"@id": BASE + "/#person"}},
+        PHOTO,
     ],
 }
 
@@ -95,19 +102,24 @@ ABS = ("http:", "https:", "//", "/", "#", "mailto:", "tel:", "data:", "javascrip
 
 def ld_json(page):
     """structured data for search engines (not rendered): every page names the same Person and WebSite
-    by @id, so Google ties all of them to one entity; the home page and the CV are ProfilePages"""
+    by @id, so Google ties all of them to one entity; the home page and the CV are ProfilePages (with the
+    headshot as their main image); the other pages also get a breadcrumb (Nishant Mishra > Research)"""
     url = BASE + page["path"]
-    me, site = {"@id": BASE + "/#person"}, {"@id": BASE + "/#website"}
+    me, site, photo = {"@id": BASE + "/#person"}, {"@id": BASE + "/#website"}, {"@id": BASE + "/#photo"}
     if page["view"] is None:
         node = {"@type": "ProfilePage", "@id": BASE + "/#profile", "url": url, "name": page["title"],
-                "mainEntity": me, "isPartOf": site}
-    else:
-        node = {"@type": "ProfilePage" if page["view"] == "cv" else "WebPage", "@id": url + "#page",
-                "url": url, "name": page["title"], "description": page["description"],
-                "about": me, "author": me, "isPartOf": site}
-        if page["view"] == "cv":
-            node["mainEntity"] = me
-    return {**PERSON, "@graph": PERSON["@graph"] + [node]}
+                "mainEntity": me, "primaryImageOfPage": photo, "isPartOf": site}
+        return {**PERSON, "@graph": PERSON["@graph"] + [node]}
+    node = {"@type": "ProfilePage" if page["view"] == "cv" else "WebPage", "@id": url + "#page",
+            "url": url, "name": page["title"], "description": page["description"],
+            "about": me, "author": me, "isPartOf": site, "breadcrumb": {"@id": url + "#breadcrumb"}}
+    if page["view"] == "cv":
+        node["mainEntity"] = me
+        node["primaryImageOfPage"] = photo
+    crumbs = {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Nishant Mishra", "item": BASE + "/"},
+        {"@type": "ListItem", "position": 2, "name": CRUMB[page["view"]], "item": url}]}
+    return {**PERSON, "@graph": PERSON["@graph"] + [node, crumbs]}
 
 
 def head_tags(page):
@@ -115,13 +127,18 @@ def head_tags(page):
     t, d = html.escape(page["title"], quote=True), html.escape(page["description"], quote=True)
     tags = [
         f'<meta name="description" content="{d}" />',
+        # let search results show the headshot (and other images) at full size
+        '<meta name="robots" content="max-image-preview:large" />',
         f'<link rel="canonical" href="{url}" />',
         '<meta property="og:type" content="website" />',
         '<meta property="og:site_name" content="Nishant Mishra" />',
         f'<meta property="og:title" content="{t}" />',
         f'<meta property="og:description" content="{d}" />',
         f'<meta property="og:url" content="{url}" />',
-        f'<meta property="og:image" content="{BASE}/image.jpg" />',
+        f'<meta property="og:image" content="{PHOTO["contentUrl"]}" />',
+        f'<meta property="og:image:width" content="{PHOTO["width"]}" />',
+        f'<meta property="og:image:height" content="{PHOTO["height"]}" />',
+        '<meta property="og:image:alt" content="Nishant Mishra" />',
         '<meta name="twitter:card" content="summary" />',
     ]
     tags.append('<script type="application/ld+json">' + json.dumps(ld_json(page), ensure_ascii=False) + "</script>")
