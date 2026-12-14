@@ -842,10 +842,15 @@ body.toc-docked #toc-hero .toc-lists, body.toc-docked #viz-hero .toc-lists, body
 .cv-date { flex: 0 0 auto; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .cv-note { font-style: italic; }
 .cv-note i { font-style: italic; }
+/* Software: the package's logo, small, before its name (\swlogo in the LaTeX CV) */
+/* it hangs left of the text like a bullet, so the text starts in the other entries' column */
+.cv-logo { position: absolute; right: 100%; top: .71em; transform: translateY(-50%); margin-right: .4em; line-height: 0; }
+.cv-logo img { display: block; width: auto; height: 1.65em; }
+ul.cv-list > li:has(.cv-logo) { margin-bottom: .7rem; }
 ul.cv-list { list-style: none; margin: 0; padding: 0 0 0 1em; }
 ul.cv-list > li { position: relative; margin: 0 0 .22rem; }
 /* talks and other undated entries get the PDF's centred-dot bullet */
-ul.cv-list > li:not(:has(.cv-date))::before { content: "·"; position: absolute; left: -1em; font-weight: 700; }
+ul.cv-list > li:not(:has(.cv-date, .cv-logo))::before { content: "·"; position: absolute; left: -1em; font-weight: 700; }
 ul.cv-list:has(.cv-date) { padding-left: 0; }
 .cv-refs { font-size: 1em; line-height: inherit; }
 .cv-refs .refs li { margin-bottom: .5rem; }

@@ -4,7 +4,7 @@
     python3 tools/make_cv.py            # TEX defaults to ../../CV/cv_4.tex (next to publications.bib)
 
 Reads the CV's rSection blocks in order (Education & Experience, Publications, Presentations,
-Observing, Awards & Grants, Teaching, Service, Outreach) and writes, between the
+Observing, Software, Awards & Grants, Teaching, Service, Outreach) and writes, between the
 <!-- CV:BEGIN --> and <!-- CV:END --> markers in tools/site.html:
 
   - nav#cv-nav: the section list (research.js turns it into the docking contents block);
@@ -30,7 +30,8 @@ sys.path.insert(0, HERE)
 from make_refs import ACCENTS  # noqa: E402
 
 SECTION_IDS = {"Education & Experience": "c-education", "Publications": "c-publications",
-               "Presentations": "c-presentations", "Observing": "c-observing", "Awards & Grants": "c-awards",
+               "Presentations": "c-presentations", "Observing": "c-observing", "Software": "c-software",
+               "Awards & Grants": "c-awards",
                "Teaching": "c-teaching", "Service": "c-service", "Outreach": "c-outreach"}
 
 
@@ -73,6 +74,14 @@ def inline(s):
         elif s.startswith(r"\textit", i) or s.startswith(r"\emph", i):
             txt, i = group(s, s.index("{", i))
             out.append(f"<i>{inline(txt)}</i>")
+        elif s.startswith(r"\swlogo", i):   # software logo: the Software page's icon, light/dark
+            name, i = group(s, s.index("{", i))
+            out.append(f'<picture class="cv-logo"><source media="(prefers-color-scheme: dark)" '
+                       f'srcset="/software/{name}_icon_dark.svg" /><img src="/software/{name}_icon_light.svg" '
+                       f'width="512" height="512" alt="" /></picture>')
+        elif s.startswith(r"\texttt", i):   # package names, in the site's typewriter face
+            txt, i = group(s, s.index("{", i))
+            out.append(f'<span class="pkg">{inline(txt)}</span>')
         elif s.startswith(r"\textbf", i):
             txt, i = group(s, s.index("{", i))
             out.append(f"<b>{inline(txt)}</b>")
