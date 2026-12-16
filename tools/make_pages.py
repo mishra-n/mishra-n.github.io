@@ -85,6 +85,8 @@ PERSON = {
                 "https://github.com/mishra-n",
                 "https://www.linkedin.com/in/nishant-mishra-astro/",
                 "https://inspirehep.net/authors/1988848",
+                "https://www.semanticscholar.org/author/Nishant-Mishra/2237424287",
+                "https://www.alphaxiv.org/@nishant-mishra-2",
                 "https://bsky.app/profile/mishra-n.github.io",
                 "https://lsa.umich.edu/astro/people/graduate-students/mishran.html",
             ],

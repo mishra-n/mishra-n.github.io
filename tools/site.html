@@ -23,9 +23,9 @@
     <!-- the body font, fetched at once rather than after the style sheet is read -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="main.css?v=20261201v" />
+    <link rel="stylesheet" href="main.css?v=20261216e" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="research.js?v=20261201v" defer></script>
+    <script src="research.js?v=20261216e" defer></script>
 
     <!-- Load FontAwesome (for icons) -->
     <link
@@ -63,19 +63,13 @@
     </section>
 
     <!-- Icons: a centred row on the home page, a column on the right in the research view -->
-      <!-- Nine icons: five per row (contact and profiles, then publications). -->
+      <!-- Six icons, and a "⋯" menu with the other profiles (a <details>, so it works without the script). -->
       <ul class="icons">
         <li>
           <a href="mailto:mishran@umich.edu" aria-label="Email" data-tip="Email"><i class="fas fa-envelope"></i></a>
         </li>
         <li>
-          <a href="https://lsa.umich.edu/astro/people/graduate-students/mishran.html" aria-label="Institutional website" data-tip="Institutional website"><i class="fas fa-university"></i></a>
-        </li>
-        <li>
           <a href="https://github.com/mishra-n" aria-label="GitHub" data-tip="GitHub"><i class="fab fa-github"></i></a>
-        </li>
-        <li>
-          <a href="https://www.linkedin.com/in/nishant-mishra-astro/" aria-label="LinkedIn" data-tip="LinkedIn"><i class="fab fa-linkedin"></i></a>
         </li>
         <li>
           <a href="https://arxiv.org/a/mishra_n_2.html" aria-label="arXiv" data-tip="arXiv"><i class="ai ai-arxiv"></i></a>
@@ -87,16 +81,20 @@
           <a href="https://scholar.google.com/citations?user=917q2tIAAAAJ&hl=en" aria-label="Google Scholar" data-tip="Google Scholar"><i class="ai ai-google-scholar"></i></a>
         </li>
         <li>
-          <a href="https://inspirehep.net/authors/1988848" aria-label="INSPIRE" data-tip="INSPIRE"><i class="ai ai-inspire"></i></a>
-        </li>
-        <li>
           <a href="https://orcid.org/0000-0002-9141-9792" aria-label="ORCID" data-tip="ORCID"><i class="ai ai-orcid"></i></a>
         </li>
-        <!-- Semantic Scholar (hidden for now; uncomment to restore)
-        <li>
-          <a href="https://www.semanticscholar.org/author/Nishant-Mishra/2237424287" aria-label="Semantic Scholar" data-tip="Semantic Scholar"><i class="ai ai-semantic-scholar"></i></a>
+        <li class="more-icons">
+          <details>
+            <summary aria-label="More profiles" data-tip="More profiles"><i class="fas fa-ellipsis"></i></summary>
+            <ul class="icon-menu">
+              <li><a href="https://lsa.umich.edu/astro/people/graduate-students/mishran.html" aria-label="U-M page" data-tip="U-M page"><i class="fas fa-university"></i></a></li>
+              <li><a href="https://www.linkedin.com/in/nishant-mishra-astro/" aria-label="LinkedIn" data-tip="LinkedIn"><i class="fab fa-linkedin"></i></a></li>
+              <li><a href="https://inspirehep.net/authors/1988848" aria-label="INSPIRE" data-tip="INSPIRE"><i class="ai ai-inspire"></i></a></li>
+              <li><a href="https://www.semanticscholar.org/author/Nishant-Mishra/2237424287" aria-label="Semantic Scholar" data-tip="Semantic Scholar"><i class="ai ai-semantic-scholar"></i></a></li>
+              <li><a href="https://www.alphaxiv.org/@nishant-mishra-2" aria-label="alphaXiv" data-tip="alphaXiv"><i class="icon-alphaxiv"></i></a></li>
+            </ul>
+          </details>
         </li>
-        -->
       </ul>
 
     <!-- Site header: shown in the research and visualizations views; flies in from the home page's link line -->

@@ -38,6 +38,92 @@
     });
   }
 
+  /* ---------- the "⋯" menu: its icons slide out of the dots one after another, and back into them.
+     It closes on a click anywhere else, on Escape, when the focus leaves it, and (at once, so it
+     is out of the way of the page transition) on a link or back/forward ---------- */
+  const moreIcons = document.querySelector(".more-icons details");
+  const moreDots = moreIcons.querySelector("summary");
+  const moreMenu = moreIcons.querySelector(".icon-menu");
+  const moreItems = Array.from(moreMenu.children);
+  let moreAnims = [];
+  // one set of animations, played forward to open and backward to close, so a click halfway
+  // through turns the icons around where they are
+  function moreMotion() {
+    const d = moreDots.getBoundingClientRect();
+    const at = moreItems.map((li) => {
+      const r = li.getBoundingClientRect();
+      return { x: d.left + d.width / 2 - (r.left + r.width / 2), y: d.top + d.height / 2 - (r.top + r.height / 2) };
+    });
+    // the farthest one leads, so they follow each other out without crossing
+    const order = at.map((p, i) => i).sort((a, b) => Math.hypot(at[b].x, at[b].y) - Math.hypot(at[a].x, at[a].y));
+    const anims = order.map((i, k) => moreItems[i].animate([
+      // (no pointer until it has all but landed, or the one under the mouse flashes its name)
+      { opacity: 0, transform: `translate(${at[i].x}px, ${at[i].y}px) scale(.3)`, pointerEvents: "none" },
+      { opacity: 1, offset: 0.55 },
+      { pointerEvents: "none", offset: 0.95 },
+      { opacity: 1, transform: "none", pointerEvents: "auto" }],
+      { duration: 380, delay: k * 38, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "both" }));
+    // the column's rule grows down with them
+    if (getComputedStyle(moreMenu, "::before").content !== "none") {
+      anims.push(moreMenu.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+        { duration: 480, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "both", pseudoElement: "::before" }));
+    }
+    return anims;
+  }
+  function settleMore(open) {
+    moreAnims.forEach((a) => a.cancel());
+    moreAnims = [];
+    moreIcons.classList.remove("closing");
+    moreIcons.open = open;
+  }
+  function playMore(open) {
+    const mine = moreAnims;
+    moreIcons.classList.toggle("closing", !open);
+    mine.forEach((a) => { a.updatePlaybackRate(open ? 1 : -1.5); a.play(); });
+    Promise.all(mine.map((a) => a.finished)).then(() => {
+      if (mine === moreAnims && moreIcons.classList.contains("closing") === !open) settleMore(open);
+    }, () => {});
+  }
+  function openMore() {
+    moreIcons.open = true;
+    // on phones the second row can be below the screen's edge
+    const below = moreMenu.getBoundingClientRect().bottom - window.innerHeight;
+    if (reduce.matches) {
+      if (below > 0) window.scrollBy(0, below);
+      return;
+    }
+    if (!moreAnims.length) moreAnims = moreMotion();
+    playMore(true);
+    if (below > 0) window.scrollBy({ top: below, behavior: "smooth" });
+  }
+  function closeMore(animate) {
+    if (!moreIcons.open) return;
+    if (!animate || reduce.matches) { settleMore(false); return; }
+    if (moreIcons.classList.contains("closing")) return;
+    if (!moreAnims.length) {
+      moreAnims = moreMotion();
+      moreAnims.forEach((a) => a.finish());
+    }
+    playMore(false);
+  }
+  moreDots.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (moreIcons.open && !moreIcons.classList.contains("closing")) closeMore(true);
+    else openMore();
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".more-icons summary")) closeMore(!e.target.closest("a"));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !moreIcons.open) return;
+    closeMore(true);
+    moreDots.focus();
+  });
+  moreIcons.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !moreIcons.contains(e.relatedTarget)) closeMore(true);
+  });
+  window.addEventListener("popstate", () => closeMore(false));
+
   function fade(el, frames, opts) {
     return el.animate(frames, Object.assign({ easing: EASE, fill: "both" }, opts));
   }
