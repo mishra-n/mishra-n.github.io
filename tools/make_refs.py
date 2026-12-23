@@ -83,6 +83,8 @@ def math_html(s):
     s = s.replace("<=", "≤").replace(">=", "≥").replace(r"\leq", "≤").replace(r"\geq", "≥")
     s = re.sub(r"M_\{?⋆\}?", "<i>M</i><sub>⋆</sub>", s)
     s = re.sub(r"L_\{?⋆\}?", "<i>L</i><sub>⋆</sub>", s)
+    s = re.sub(r"∼ (?=L\^)", "∼", s)
+    s = re.sub(r"L\^\{?⋆\}?", "<i>L</i><sup>⋆</sup>", s)
     s = re.sub(r"M_\{?⊙\}?", "M<sub>⊙</sub>", s)
     s = re.sub(r"\bz\b", "<i>z</i>", s)
     s = re.sub(r"(?<=\d)-(?=\d)", "–", s)

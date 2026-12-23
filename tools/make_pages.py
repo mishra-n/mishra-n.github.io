@@ -46,8 +46,8 @@ PAGES = [
                      "photoionization models to Hubble spectra with MCMC."),
     dict(view="sw", path="/software/", out="software/index.html",
          title="Software | Nishant Mishra",
-         description="tahr and markhor: Python packages for Voigt-profile and Cloudy fits to quasar absorption lines, "
-                     "and a pipeline for dwarfs in MUSE quasar fields."),
+         description="tahr, markhor and bharal: Python packages for quasar absorption lines, dwarf galaxies in MUSE "
+                     "quasar fields, and slit-mask galaxy redshifts."),
     dict(view="cv", path="/cv/", out="cv/index.html",
          title="CV | Nishant Mishra",
          description="Education, publications, talks, observing, awards, teaching and service, with a PDF version."),
